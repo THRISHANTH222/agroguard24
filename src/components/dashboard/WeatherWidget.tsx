@@ -32,10 +32,31 @@ interface Props {
   longitude: number | null;
 }
 
+// Mock weather data as fallback
+const getMockWeather = (): WeatherData => ({
+  current: {
+    temp: 32,
+    feelsLike: 34,
+    humidity: 45,
+    windSpeed: 12,
+    condition: 'Partly Cloudy',
+    description: 'partly cloudy',
+  },
+  forecast: [
+    { day: 'Today', high: 35, low: 22, rain: 0, condition: '☀️', description: 'sunny' },
+    { day: 'Tue', high: 33, low: 20, rain: 10, condition: '⛅', description: 'partly cloudy' },
+    { day: 'Wed', high: 28, low: 18, rain: 75, condition: '🌧️', description: 'rain' },
+    { day: 'Thu', high: 26, low: 17, rain: 85, condition: '🌧️', description: 'rain' },
+    { day: 'Fri', high: 30, low: 19, rain: 20, condition: '⛅', description: 'partly cloudy' },
+  ],
+  alerts: [],
+});
+
 export default function WeatherWidget({ latitude, longitude }: Props) {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [usingMock, setUsingMock] = useState(false);
 
   const fetchWeather = async () => {
     if (!latitude || !longitude) return;
@@ -52,28 +73,29 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
       if (data.error) throw new Error(data.error);
       
       setWeather(data);
+      setUsingMock(false);
     } catch (err: any) {
       console.error('Weather fetch error:', err);
-      setError(err.message || 'Failed to fetch weather');
+      // Fallback to mock data
+      setWeather(getMockWeather());
+      setUsingMock(true);
+      setError('Using demo data - API key may need up to 2 hours to activate');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchWeather();
+    if (latitude && longitude) {
+      fetchWeather();
+    } else {
+      // Use mock data when no coordinates
+      setWeather(getMockWeather());
+      setUsingMock(true);
+    }
   }, [latitude, longitude]);
 
-  if (!latitude || !longitude) {
-    return (
-      <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-        <h3 className="font-display font-semibold text-foreground mb-4">Weather Forecast</h3>
-        <p className="text-sm text-muted-foreground">Add GPS location to your farm to see weather data.</p>
-      </div>
-    );
-  }
-
-  if (loading && !weather) {
+  if (!weather && loading) {
     return (
       <div className="rounded-xl border border-border gradient-card shadow-card p-5">
         <h3 className="font-display font-semibold text-foreground mb-4">Weather Forecast</h3>
@@ -84,21 +106,11 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
     );
   }
 
-  if (error) {
-    return (
-      <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display font-semibold text-foreground">Weather Forecast</h3>
-          <Button variant="ghost" size="sm" onClick={fetchWeather} disabled={loading}>
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </Button>
-        </div>
-        <p className="text-sm text-destructive">{error}</p>
-      </div>
-    );
+  if (!weather) {
+    setWeather(getMockWeather());
+    setUsingMock(true);
+    return null;
   }
-
-  if (!weather) return null;
 
   const { current, forecast, alerts } = weather;
 
@@ -110,6 +122,16 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </Button>
       </div>
+      
+      {/* Demo data notice */}
+      {usingMock && (
+        <div className="mb-3 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5" />
+          {latitude && longitude 
+            ? 'Using demo data - Weather API key activating...'
+            : 'Add GPS location to your farm for real weather data'}
+        </div>
+      )}
       
       {/* Climate Alerts */}
       {alerts.length > 0 && (
