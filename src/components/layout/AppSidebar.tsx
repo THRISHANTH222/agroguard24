@@ -30,7 +30,7 @@ export default function AppSidebar() {
         </div>
         <div>
           <h1 className="font-display text-lg font-bold text-sidebar-foreground">AgroGuard</h1>
-          <p className="text-xs text-sidebar-foreground/60 font-display">AI Platform</p>
+          <p className="text-xs text-sidebar-foreground/60 font-display">AI Platform by DTR</p>
         </div>
       </div>
 
