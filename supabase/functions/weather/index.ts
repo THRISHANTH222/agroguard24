@@ -5,84 +5,109 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+type WeatherResponse = {
+  current: {
+    temp: number;
+    feelsLike: number;
+    humidity: number;
+    windSpeed: number;
+    condition: string;
+    description: string;
+    icon?: string;
+    uv?: number;
+  };
+  forecast: Array<{
+    day: string;
+    high: number;
+    low: number;
+    rain: number;
+    condition: string;
+    description: string;
+  }>;
+  alerts: Array<{
+    type: string;
+    severity: "low" | "medium" | "high";
+    message: string;
+  }>;
+  source?: "live" | "fallback";
+  warning?: string;
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { latitude, longitude } = await req.json();
-    
-    if (!latitude || !longitude) {
-      return new Response(JSON.stringify({ error: "Latitude and longitude required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const body = await req.json();
+    const latitude = Number(body?.latitude);
+    const longitude = Number(body?.longitude);
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return json({ error: "Latitude and longitude required" }, 400);
     }
 
     const API_KEY = Deno.env.get("OPENWEATHERMAP_API_KEY");
     if (!API_KEY) {
-      throw new Error("OPENWEATHERMAP_API_KEY is not configured");
+      return json(
+        buildFallbackWeather("Weather API key is missing. Showing fallback weather data."),
+      );
     }
 
-    // Fetch current weather
     const currentRes = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`
+      `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`,
     );
-    
+
     if (!currentRes.ok) {
       const errText = await currentRes.text();
       console.error("OpenWeatherMap current error:", currentRes.status, errText);
-      throw new Error("Failed to fetch current weather");
+      return json(
+        buildFallbackWeather("Weather service unavailable. Showing fallback weather data."),
+      );
     }
-    
+
     const currentData = await currentRes.json();
 
-    // Fetch 5-day forecast
     const forecastRes = await fetch(
-      `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`
+      `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&units=metric&appid=${API_KEY}`,
     );
-    
+
     if (!forecastRes.ok) {
       const errText = await forecastRes.text();
       console.error("OpenWeatherMap forecast error:", forecastRes.status, errText);
-      throw new Error("Failed to fetch forecast");
+      return json(
+        buildFallbackWeather("Forecast unavailable. Showing fallback weather data."),
+      );
     }
-    
+
     const forecastData = await forecastRes.json();
 
-    // Process current weather
     const current = {
       temp: Math.round(currentData.main.temp),
       feelsLike: Math.round(currentData.main.feels_like),
       humidity: currentData.main.humidity,
-      windSpeed: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
+      windSpeed: Math.round(currentData.wind.speed * 3.6),
       condition: currentData.weather[0].main,
       description: currentData.weather[0].description,
       icon: currentData.weather[0].icon,
-      uv: 0, // Not available in free API
+      uv: 0,
     };
 
-    // Process forecast - get daily summaries
     const dailyMap = new Map<string, any[]>();
-    
     for (const item of forecastData.list) {
       const date = new Date(item.dt * 1000).toDateString();
-      if (!dailyMap.has(date)) {
-        dailyMap.set(date, []);
-      }
+      if (!dailyMap.has(date)) dailyMap.set(date, []);
       dailyMap.get(date)!.push(item);
     }
 
-    const forecast: any[] = [];
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const forecast: WeatherResponse["forecast"] = [];
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     let count = 0;
-    
+
     for (const [date, items] of dailyMap) {
       if (count >= 5) break;
-      
-      const temps = items.map(i => i.main.temp);
-      const rainProbs = items.map(i => (i.pop || 0) * 100);
+      const temps = items.map((i) => i.main.temp);
+      const rainProbs = items.map((i) => (i.pop || 0) * 100);
       const mainWeather = items[Math.floor(items.length / 2)].weather[0];
-      
+
       forecast.push({
         day: days[new Date(date).getDay()],
         high: Math.round(Math.max(...temps)),
@@ -94,77 +119,72 @@ serve(async (req) => {
       count++;
     }
 
-    // Generate climate alerts
-    const alerts: any[] = [];
-    
-    // Check for extreme temperatures
+    const alerts: WeatherResponse["alerts"] = [];
+
     if (current.temp > 40) {
-      alerts.push({
-        type: "heat",
-        severity: "high",
-        message: "Extreme heat warning - risk of crop stress",
-      });
+      alerts.push({ type: "heat", severity: "high", message: "Extreme heat warning - risk of crop stress" });
     } else if (current.temp > 35) {
-      alerts.push({
-        type: "heat",
-        severity: "medium",
-        message: "High temperature alert - increase irrigation",
-      });
+      alerts.push({ type: "heat", severity: "medium", message: "High temperature alert - increase irrigation" });
     }
-    
+
     if (current.temp < 5) {
-      alerts.push({
-        type: "frost",
-        severity: "high",
-        message: "Frost risk - protect sensitive crops",
-      });
+      alerts.push({ type: "frost", severity: "high", message: "Frost risk - protect sensitive crops" });
     }
 
-    // Check for heavy rain in forecast
-    const maxRain = Math.max(...forecast.map(f => f.rain));
+    const maxRain = Math.max(...forecast.map((f) => f.rain), 0);
     if (maxRain > 80) {
-      alerts.push({
-        type: "rain",
-        severity: "high",
-        message: "Heavy rainfall expected - prepare for waterlogging",
-      });
+      alerts.push({ type: "rain", severity: "high", message: "Heavy rainfall expected - prepare for waterlogging" });
     } else if (maxRain > 50) {
-      alerts.push({
-        type: "rain",
-        severity: "medium",
-        message: "Moderate rainfall expected - adjust irrigation",
-      });
+      alerts.push({ type: "rain", severity: "medium", message: "Moderate rainfall expected - adjust irrigation" });
     }
 
-    // Check for drought conditions
     if (current.humidity < 30 && maxRain < 20) {
-      alerts.push({
-        type: "drought",
-        severity: "medium",
-        message: "Low humidity, minimal rain expected - drought risk",
-      });
+      alerts.push({ type: "drought", severity: "medium", message: "Low humidity, minimal rain expected - drought risk" });
     }
 
-    // Strong winds
     if (current.windSpeed > 50) {
-      alerts.push({
-        type: "wind",
-        severity: "high",
-        message: "Strong winds expected - secure crops and equipment",
-      });
+      alerts.push({ type: "wind", severity: "high", message: "Strong winds expected - secure crops and equipment" });
     }
 
-    return new Response(JSON.stringify({ current, forecast, alerts }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ current, forecast, alerts, source: "live" });
   } catch (e) {
     console.error("weather error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(buildFallbackWeather("Unexpected error. Showing fallback weather data."));
   }
 });
+
+function json(payload: unknown, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function buildFallbackWeather(warning: string): WeatherResponse {
+  return {
+    source: "fallback",
+    warning,
+    current: {
+      temp: 32,
+      feelsLike: 34,
+      humidity: 45,
+      windSpeed: 12,
+      condition: "Partly Cloudy",
+      description: "partly cloudy",
+      uv: 0,
+    },
+    forecast: [
+      { day: "Today", high: 35, low: 22, rain: 10, condition: "⛅", description: "partly cloudy" },
+      { day: "Tomorrow", high: 33, low: 21, rain: 15, condition: "⛅", description: "light clouds" },
+      { day: "Day 3", high: 30, low: 20, rain: 55, condition: "🌧️", description: "rain likely" },
+      { day: "Day 4", high: 29, low: 19, rain: 70, condition: "🌧️", description: "moderate rain" },
+      { day: "Day 5", high: 31, low: 20, rain: 20, condition: "⛅", description: "partly cloudy" },
+    ],
+    alerts: [
+      { type: "rain", severity: "medium", message: "Possible rainfall in coming days - monitor field drainage." },
+    ],
+  };
+}
 
 function getWeatherEmoji(condition: string): string {
   const map: Record<string, string> = {
