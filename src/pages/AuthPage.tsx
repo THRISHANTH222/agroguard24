@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Leaf, Mail, Lock, Loader2, UserPlus, LogIn } from 'lucide-react';
+import { Leaf, Mail, Lock, Loader2, UserPlus, LogIn, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
