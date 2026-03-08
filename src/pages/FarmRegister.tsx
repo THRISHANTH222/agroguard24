@@ -1,18 +1,34 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function FarmRegister() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [form, setForm] = useState({
     name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '',
   });
 
+  useEffect(() => {
+    if (!user) return;
+    supabase.from('farms').select('id').eq('user_id', user.id).limit(1).then(({ data }) => {
+      if (data && data.length > 0) {
+        navigate('/dashboard', { replace: true });
+      }
+      setChecking(false);
+    });
+  }, [user, navigate]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
     setLoading(true);
     try {
       const { error } = await supabase.from('farms').insert({
@@ -22,10 +38,12 @@ export default function FarmRegister() {
         soil_type: form.soilType,
         current_crop: form.currentCrop,
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
+        user_id: user.id,
       });
       if (error) throw error;
       setSubmitted(true);
-      toast.success('Farm registered successfully! Data stored permanently.');
+      toast.success('Farm registered successfully!');
+      setTimeout(() => navigate('/dashboard'), 1500);
     } catch (err: any) {
       toast.error(err.message || 'Failed to register farm');
     } finally {
@@ -35,6 +53,14 @@ export default function FarmRegister() {
 
   const update = (field: string, value: string) => setForm(prev => ({ ...prev, [field]: value }));
 
+  if (checking) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   if (submitted) {
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center min-h-[60vh]">
@@ -43,7 +69,7 @@ export default function FarmRegister() {
         </div>
         <h2 className="font-display text-2xl font-bold text-foreground">Farm Registered!</h2>
         <p className="text-muted-foreground mt-2 text-center max-w-md">
-          Your farm data has been saved to the database. All 8 AI agents are now processing your farm conditions.
+          Redirecting to your dashboard...
         </p>
       </motion.div>
     );
@@ -61,8 +87,8 @@ export default function FarmRegister() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">Farm Registration</h1>
-        <p className="text-sm text-muted-foreground mt-1">Register your farm to activate the multi-agent AI system</p>
+        <h1 className="text-2xl font-display font-bold text-foreground">Welcome! Set Up Your Farm</h1>
+        <p className="text-sm text-muted-foreground mt-1">Register your farm to activate the AI-powered dashboard</p>
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-border gradient-card shadow-card p-6 space-y-5">
@@ -86,7 +112,7 @@ export default function FarmRegister() {
           disabled={loading}
           className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-display font-semibold text-sm hover:bg-primary/90 shadow-glow-primary transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
-          {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Register Farm & Activate AI Agents'}
+          {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Register Farm & Go to Dashboard'}
         </button>
       </form>
     </div>

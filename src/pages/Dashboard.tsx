@@ -1,20 +1,92 @@
-import { Droplets, Leaf, Shield, TrendingUp, Activity, AlertTriangle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Droplets, Leaf, Shield, TrendingUp, Activity, AlertTriangle, Loader2 } from 'lucide-react';
 import MetricCard from '@/components/dashboard/MetricCard';
 import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
 import WeatherWidget from '@/components/dashboard/WeatherWidget';
 import SensorCharts from '@/components/dashboard/SensorCharts';
-import { mockRisks, mockFarm, mockSensorData } from '@/data/mockData';
+import { mockRisks, mockSensorData } from '@/data/mockData';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+
+interface FarmRow {
+  id: string;
+  name: string;
+  location: string;
+  farm_size: number;
+  soil_type: string;
+  current_crop: string;
+  crop_history: string[] | null;
+}
 
 export default function Dashboard() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [farm, setFarm] = useState<FarmRow | null>(null);
+  const [loading, setLoading] = useState(true);
   const { nutrients } = mockSensorData;
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from('farms')
+      .select('*')
+      .eq('user_id', user.id)
+      .limit(1)
+      .single()
+      .then(({ data, error }) => {
+        if (error || !data) {
+          navigate('/', { replace: true });
+        } else {
+          setFarm(data as FarmRow);
+        }
+        setLoading(false);
+      });
+  }, [user, navigate]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!farm) return null;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-display font-bold text-foreground">Farm Dashboard</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          {mockFarm.name} · {mockFarm.location} · {mockFarm.farmSize} acres · {mockFarm.currentCrop}
+          {farm.name} · {farm.location} · {farm.farm_size} acres · {farm.current_crop}
         </p>
+      </div>
+
+      {/* Farm Details Card */}
+      <div className="rounded-xl border border-border gradient-card shadow-card p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <Leaf className="w-5 h-5 text-primary" />
+          <h3 className="font-display font-semibold text-foreground">Your Farm Details</h3>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div>
+            <span className="text-muted-foreground">Location</span>
+            <p className="font-medium text-foreground">{farm.location}</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Farm Size</span>
+            <p className="font-medium text-foreground">{farm.farm_size} acres</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Soil Type</span>
+            <p className="font-medium text-foreground">{farm.soil_type}</p>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Crop History</span>
+            <p className="font-medium text-foreground">{farm.crop_history?.join(', ') || '—'}</p>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
