@@ -1,18 +1,36 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2 } from 'lucide-react';
+import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 export default function FarmRegister() {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    toast.success('Farm registered successfully! AI agents are now analyzing your farm data.');
+    setLoading(true);
+    try {
+      const { error } = await supabase.from('farms').insert({
+        name: form.name,
+        location: form.location,
+        farm_size: parseFloat(form.farmSize),
+        soil_type: form.soilType,
+        current_crop: form.currentCrop,
+        crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
+      });
+      if (error) throw error;
+      setSubmitted(true);
+      toast.success('Farm registered successfully! Data stored permanently.');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to register farm');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const update = (field: string, value: string) => setForm(prev => ({ ...prev, [field]: value }));
@@ -25,7 +43,7 @@ export default function FarmRegister() {
         </div>
         <h2 className="font-display text-2xl font-bold text-foreground">Farm Registered!</h2>
         <p className="text-muted-foreground mt-2 text-center max-w-md">
-          Your farm data has been ingested by the AI system. All 8 agents are now processing your farm conditions.
+          Your farm data has been saved to the database. All 8 AI agents are now processing your farm conditions.
         </p>
       </motion.div>
     );
@@ -37,7 +55,7 @@ export default function FarmRegister() {
     { key: 'farmSize', label: 'Farm Size (acres)', icon: Ruler, placeholder: 'e.g., 25', type: 'number' },
     { key: 'soilType', label: 'Soil Type', icon: Layers, placeholder: 'e.g., Alluvial, Clay, Sandy', type: 'text' },
     { key: 'currentCrop', label: 'Current Crop', icon: Wheat, placeholder: 'e.g., Wheat', type: 'text' },
-    { key: 'cropHistory', label: 'Crop History', icon: Wheat, placeholder: 'e.g., Wheat, Rice, Maize', type: 'text' },
+    { key: 'cropHistory', label: 'Crop History (comma separated)', icon: Wheat, placeholder: 'e.g., Wheat, Rice, Maize', type: 'text' },
   ];
 
   return (
@@ -65,9 +83,10 @@ export default function FarmRegister() {
         ))}
         <button
           type="submit"
-          className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-display font-semibold text-sm hover:bg-primary/90 shadow-glow-primary transition-colors"
+          disabled={loading}
+          className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-display font-semibold text-sm hover:bg-primary/90 shadow-glow-primary transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
         >
-          Register Farm & Activate AI Agents
+          {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Register Farm & Activate AI Agents'}
         </button>
       </form>
     </div>

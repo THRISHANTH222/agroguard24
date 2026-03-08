@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, Camera, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Upload, Camera, AlertTriangle, CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface DetectionResult {
   disease: string;
@@ -10,18 +12,10 @@ interface DetectionResult {
   prevention: string;
 }
 
-const mockResults: DetectionResult[] = [
-  {
-    disease: 'Wheat Leaf Rust (Puccinia triticina)',
-    confidence: 89,
-    severity: 'Moderate',
-    treatment: 'Apply propiconazole fungicide at 0.1% concentration. Repeat after 15 days if symptoms persist.',
-    prevention: 'Use rust-resistant varieties. Avoid late sowing. Ensure proper field drainage.',
-  },
-];
-
 export default function DiseaseDetection() {
   const [image, setImage] = useState<string | null>(null);
+  const [imageBase64, setImageBase64] = useState<string | null>(null);
+  const [imageName, setImageName] = useState<string>('');
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = useState<DetectionResult[] | null>(null);
 
@@ -30,23 +24,43 @@ export default function DiseaseDetection() {
     if (file) {
       const url = URL.createObjectURL(file);
       setImage(url);
+      setImageName(file.name);
       setResults(null);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64 = (reader.result as string).split(',')[1];
+        setImageBase64(base64);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
-  const analyze = () => {
+  const analyze = async () => {
     setAnalyzing(true);
-    setTimeout(() => {
-      setResults(mockResults);
+    try {
+      const { data, error } = await supabase.functions.invoke('disease-detect', {
+        body: { imageBase64, imageName },
+      });
+      if (error) throw error;
+      if (data?.results?.length) {
+        setResults(data.results);
+        toast.success('AI diagnosis complete!');
+      } else {
+        throw new Error('No diagnosis returned');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Analysis failed');
+    } finally {
       setAnalyzing(false);
-    }, 2500);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-display font-bold text-foreground">Disease Detection</h1>
-        <p className="text-sm text-muted-foreground mt-1">Upload a crop image for AI-powered disease diagnosis</p>
+        <p className="text-sm text-muted-foreground mt-1">Upload a crop image for AI-powered disease diagnosis using Lovable AI</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -70,10 +84,10 @@ export default function DiseaseDetection() {
                   disabled={analyzing}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:bg-primary/90 disabled:opacity-50 transition-colors"
                 >
-                  {analyzing ? <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing...</> : 'Analyze Image'}
+                  {analyzing ? <><Loader2 className="w-4 h-4 animate-spin" /> AI Analyzing...</> : <><Sparkles className="w-4 h-4" /> Analyze with AI</>}
                 </button>
                 <button
-                  onClick={() => { setImage(null); setResults(null); }}
+                  onClick={() => { setImage(null); setImageBase64(null); setResults(null); }}
                   className="px-4 py-2.5 rounded-lg bg-muted text-muted-foreground font-medium text-sm hover:bg-accent transition-colors"
                 >
                   Reset
@@ -94,8 +108,8 @@ export default function DiseaseDetection() {
           {analyzing && (
             <div className="flex flex-col items-center justify-center h-48">
               <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
-              <p className="text-sm text-muted-foreground">Running CNN model analysis...</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Identifying disease patterns</p>
+              <p className="text-sm text-muted-foreground">Running AI vision analysis...</p>
+              <p className="text-xs text-muted-foreground/60 mt-1">Powered by Lovable AI</p>
             </div>
           )}
           {results && (
