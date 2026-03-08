@@ -232,20 +232,15 @@ export default function Dashboard() {
       </div>
 
       {/* Risk Alerts */}
-      <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-        <div className="flex items-center gap-2 mb-4">
-          <AlertTriangle className="w-5 h-5 text-warning" />
-          <h3 className="font-display font-semibold text-foreground">Active Risk Alerts</h3>
-          <span className="ml-auto text-xs bg-destructive/15 text-destructive px-2 py-0.5 rounded-full font-medium">
-            {mockRisks.length} active
-          </span>
-        </div>
-        <div className="space-y-3">
-          {mockRisks.map((alert, i) => (
-            <RiskAlertCard key={alert.id} alert={alert} index={i} />
-          ))}
-        </div>
-      </div>
+      <RiskAlertsSection
+        selectedFarm={selectedFarm}
+        completedAlerts={completedAlerts}
+        onToggleComplete={(id) => setCompletedAlerts(prev => {
+          const next = new Set(prev);
+          next.has(id) ? next.delete(id) : next.add(id);
+          return next;
+        })}
+      />
     </div>
   );
 }
