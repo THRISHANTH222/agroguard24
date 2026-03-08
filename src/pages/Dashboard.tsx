@@ -244,3 +244,43 @@ export default function Dashboard() {
     </div>
   );
 }
+
+function RiskAlertsSection({ selectedFarm, completedAlerts, onToggleComplete }: {
+  selectedFarm: FarmRow;
+  completedAlerts: Set<string>;
+  onToggleComplete: (id: string) => void;
+}) {
+  const risks = useGeneratedRiskAlerts({
+    soilType: selectedFarm.soil_type,
+    currentCrop: selectedFarm.current_crop,
+    location: selectedFarm.location,
+    farmSize: selectedFarm.farm_size,
+    latitude: selectedFarm.latitude,
+    longitude: selectedFarm.longitude,
+  });
+
+  const activeCount = risks.filter(r => !completedAlerts.has(r.id)).length;
+
+  return (
+    <div className="rounded-xl border border-border gradient-card shadow-card p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <AlertTriangle className="w-5 h-5 text-warning" />
+        <h3 className="font-display font-semibold text-foreground">Active Risk Alerts</h3>
+        <span className="ml-auto text-xs bg-destructive/15 text-destructive px-2 py-0.5 rounded-full font-medium">
+          {activeCount} active
+        </span>
+      </div>
+      <div className="space-y-3">
+        {risks.map((alert, i) => (
+          <RiskAlertCard
+            key={alert.id}
+            alert={alert}
+            index={i}
+            completed={completedAlerts.has(alert.id)}
+            onToggleComplete={onToggleComplete}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
