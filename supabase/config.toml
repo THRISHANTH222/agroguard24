@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.disease-detect]
 verify_jwt = false
+
+[functions.weather]
+verify_jwt = false
+
+[functions.farm-review]
+verify_jwt = false
