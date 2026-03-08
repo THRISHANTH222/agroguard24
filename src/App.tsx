@@ -14,6 +14,7 @@ import IrrigationPage from "./pages/IrrigationPage";
 import MarketIntel from "./pages/MarketIntel";
 import FarmRegister from "./pages/FarmRegister";
 import AuthPage from "./pages/AuthPage";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
