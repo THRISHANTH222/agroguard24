@@ -14,6 +14,7 @@ import IrrigationPage from "./pages/IrrigationPage";
 import MarketIntel from "./pages/MarketIntel";
 import FarmRegister from "./pages/FarmRegister";
 import AuthPage from "./pages/AuthPage";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="/" element={<FarmRegister />} />
               <Route path="/dashboard" element={<Dashboard />} />
