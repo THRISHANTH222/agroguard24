@@ -169,7 +169,13 @@ export default function Dashboard() {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          <SensorCharts />
+          <DynamicSensorCharts
+            soilType={selectedFarm.soil_type}
+            currentCrop={selectedFarm.current_crop}
+            location={selectedFarm.location}
+            latitude={selectedFarm.latitude}
+            longitude={selectedFarm.longitude}
+          />
           
           {/* Crop Suggestions based on weather + farm */}
           <CropSuggestion
