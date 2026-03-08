@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { mockTasks, type Task } from '@/data/mockData';
-import { Droplets, FlaskConical, Bug, Wheat, Search, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Droplets, FlaskConical, Bug, Wheat, Search, CheckCircle2, Clock, AlertCircle, Plus, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 const typeIcons = {
   irrigation: Droplets,
@@ -24,9 +30,20 @@ const statusIcons = {
   completed: CheckCircle2,
 };
 
+const defaultNewTask = {
+  title: '',
+  description: '',
+  field: '',
+  priority: 'medium' as Task['priority'],
+  type: 'inspection' as Task['type'],
+  dueDate: '',
+};
+
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>(mockTasks);
   const [filter, setFilter] = useState<string>('all');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [newTask, setNewTask] = useState(defaultNewTask);
 
   const filtered = filter === 'all' ? tasks : tasks.filter(t => t.status === filter);
 
@@ -34,11 +51,95 @@ export default function TasksPage() {
     setTasks(prev => prev.map(t => t.id === id ? { ...t, status: 'completed' as const } : t));
   };
 
+  const reopenTask = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: 'pending' as const } : t));
+  };
+
+  const addTask = () => {
+    if (!newTask.title.trim()) return;
+    const task: Task = {
+      id: `t-${Date.now()}`,
+      title: newTask.title,
+      description: newTask.description || 'No description provided.',
+      field: newTask.field || 'General',
+      priority: newTask.priority,
+      status: 'pending',
+      dueDate: newTask.dueDate || 'No due date',
+      agent: 'Manual',
+      type: newTask.type,
+    };
+    setTasks(prev => [task, ...prev]);
+    setNewTask(defaultNewTask);
+    setDialogOpen(false);
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">Farm Tasks</h1>
-        <p className="text-sm text-muted-foreground mt-1">AI-generated action items for your farm</p>
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-2xl font-display font-bold text-foreground">Farm Tasks</h1>
+          <p className="text-sm text-muted-foreground mt-1">AI-generated action items for your farm</p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2">
+              <Plus className="w-4 h-4" /> Add Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Add New Task</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 pt-2">
+              <div>
+                <Label htmlFor="task-title">Title *</Label>
+                <Input id="task-title" placeholder="e.g. Irrigate Field A" value={newTask.title} onChange={e => setNewTask(p => ({ ...p, title: e.target.value }))} />
+              </div>
+              <div>
+                <Label htmlFor="task-desc">Description</Label>
+                <Textarea id="task-desc" placeholder="Details about the task..." value={newTask.description} onChange={e => setNewTask(p => ({ ...p, description: e.target.value }))} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Type</Label>
+                  <Select value={newTask.type} onValueChange={v => setNewTask(p => ({ ...p, type: v as Task['type'] }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="irrigation">Irrigation</SelectItem>
+                      <SelectItem value="fertilizer">Fertilizer</SelectItem>
+                      <SelectItem value="pest">Pest Control</SelectItem>
+                      <SelectItem value="harvest">Harvest</SelectItem>
+                      <SelectItem value="inspection">Inspection</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Priority</Label>
+                  <Select value={newTask.priority} onValueChange={v => setNewTask(p => ({ ...p, priority: v as Task['priority'] }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="critical">Critical</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="task-field">Field</Label>
+                  <Input id="task-field" placeholder="e.g. Field A" value={newTask.field} onChange={e => setNewTask(p => ({ ...p, field: e.target.value }))} />
+                </div>
+                <div>
+                  <Label htmlFor="task-due">Due Date</Label>
+                  <Input id="task-due" placeholder="e.g. Tomorrow" value={newTask.dueDate} onChange={e => setNewTask(p => ({ ...p, dueDate: e.target.value }))} />
+                </div>
+              </div>
+              <Button onClick={addTask} className="w-full" disabled={!newTask.title.trim()}>Create Task</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="flex gap-2">
@@ -101,18 +202,32 @@ export default function TasksPage() {
                       <span>🤖 {task.agent}</span>
                     </div>
                   </div>
-                  {task.status !== 'completed' && (
-                    <button
-                      onClick={() => completeTask(task.id)}
-                      className="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      Complete
-                    </button>
-                  )}
+                  <div className="flex gap-2">
+                    {task.status === 'completed' ? (
+                      <button
+                        onClick={() => reopenTask(task.id)}
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-muted-foreground hover:bg-accent transition-colors"
+                      >
+                        Reopen
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => completeTask(task.id)}
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                      >
+                        Complete
+                      </button>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             );
           })}
+          {filtered.length === 0 && (
+            <div className="text-center py-12 text-muted-foreground">
+              <p className="text-sm">No tasks found for this filter.</p>
+            </div>
+          )}
         </div>
       </AnimatePresence>
     </div>
