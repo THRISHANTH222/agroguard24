@@ -107,9 +107,12 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
   }
 
   if (!weather) {
-    setWeather(getMockWeather());
-    setUsingMock(true);
-    return null;
+    return (
+      <div className="rounded-xl border border-border gradient-card shadow-card p-5">
+        <h3 className="font-display font-semibold text-foreground mb-4">Weather Forecast</h3>
+        <p className="text-sm text-muted-foreground">Loading weather data...</p>
+      </div>
+    );
   }
 
   const { current, forecast, alerts } = weather;
