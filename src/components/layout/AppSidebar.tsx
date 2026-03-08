@@ -20,6 +20,7 @@ const navItems = [
 export default function AppSidebar() {
   const location = useLocation();
   const { signOut, user } = useAuth();
+  const username = user?.email ? user.email.split('@')[0] : 'user';
 
   return (
     <aside className="fixed left-0 top-0 bottom-0 z-40 w-64 gradient-hero flex flex-col">
@@ -61,7 +62,7 @@ export default function AppSidebar() {
       </nav>
 
       <div className="p-4 m-3 rounded-lg bg-sidebar-accent/50 border border-sidebar-border">
-        <p className="text-xs text-sidebar-foreground/60 truncate">{user?.email}</p>
+        <p className="text-xs text-sidebar-foreground/60 truncate">@{username}</p>
         <button
           onClick={signOut}
           className="flex items-center gap-2 mt-2 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"

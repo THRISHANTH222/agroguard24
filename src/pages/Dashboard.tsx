@@ -28,20 +28,32 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from('farms')
-      .select('*')
-      .eq('user_id', user.id)
-      .limit(1)
-      .single()
-      .then(({ data, error }) => {
-        if (error || !data) {
+
+    const loadFarm = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('farms')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false })
+          .limit(1);
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
           navigate('/', { replace: true });
-        } else {
-          setFarm(data as FarmRow);
+          return;
         }
+
+        setFarm(data[0] as FarmRow);
+      } catch {
+        navigate('/', { replace: true });
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    loadFarm();
   }, [user, navigate]);
 
   if (loading) {
@@ -63,7 +75,6 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {/* Farm Details Card */}
       <div className="rounded-xl border border-border gradient-card shadow-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <Leaf className="w-5 h-5 text-primary" />

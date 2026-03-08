@@ -18,34 +18,80 @@ export default function FarmRegister() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from('farms').select('id').eq('user_id', user.id).limit(1).then(({ data }) => {
+
+    const checkExistingFarm = async () => {
+      const { data, error } = await supabase
+        .from('farms')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        toast.error('Failed to check existing farm profile');
+        setChecking(false);
+        return;
+      }
+
       if (data && data.length > 0) {
         navigate('/dashboard', { replace: true });
+        return;
       }
+
       setChecking(false);
-    });
+    };
+
+    checkExistingFarm();
   }, [user, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+
+    const farmSize = parseFloat(form.farmSize);
+    if (!Number.isFinite(farmSize) || farmSize <= 0) {
+      toast.error('Farm size must be greater than 0');
+      return;
+    }
+
     setLoading(true);
     try {
-      const { error } = await supabase.from('farms').insert({
-        name: form.name,
-        location: form.location,
-        farm_size: parseFloat(form.farmSize),
-        soil_type: form.soilType,
-        current_crop: form.currentCrop,
+      const payload = {
+        name: form.name.trim(),
+        location: form.location.trim(),
+        farm_size: farmSize,
+        soil_type: form.soilType.trim(),
+        current_crop: form.currentCrop.trim(),
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
         user_id: user.id,
-      });
-      if (error) throw error;
+      };
+
+      const { data: existing, error: existingError } = await supabase
+        .from('farms')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .limit(1);
+
+      if (existingError) throw existingError;
+
+      if (existing && existing.length > 0) {
+        const { error } = await supabase
+          .from('farms')
+          .update(payload)
+          .eq('id', existing[0].id)
+          .eq('user_id', user.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('farms').insert(payload);
+        if (error) throw error;
+      }
+
       setSubmitted(true);
-      toast.success('Farm registered successfully!');
-      setTimeout(() => navigate('/dashboard'), 1500);
+      toast.success('Farm profile saved successfully!');
+      setTimeout(() => navigate('/dashboard'), 1000);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to register farm');
+      toast.error(err.message || 'Failed to save farm profile');
     } finally {
       setLoading(false);
     }
