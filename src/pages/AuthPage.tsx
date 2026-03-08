@@ -58,24 +58,35 @@ export default function AuthPage() {
         </div>
 
         <div className="rounded-xl border border-border gradient-card shadow-elevated p-6">
-          <div className="flex rounded-lg bg-muted p-1 mb-6">
+          {!isForgot && (
+            <div className="flex rounded-lg bg-muted p-1 mb-6">
+              <button
+                onClick={() => setIsLogin(true)}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+                  isLogin ? 'bg-background text-foreground shadow-card' : 'text-muted-foreground'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => setIsLogin(false)}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+                  !isLogin ? 'bg-background text-foreground shadow-card' : 'text-muted-foreground'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+          )}
+
+          {isForgot && (
             <button
-              onClick={() => setIsLogin(true)}
-              className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
-                isLogin ? 'bg-background text-foreground shadow-card' : 'text-muted-foreground'
-              }`}
+              onClick={() => setIsForgot(false)}
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
             >
-              Sign In
+              <ArrowLeft className="w-4 h-4" /> Back to Sign In
             </button>
-            <button
-              onClick={() => setIsLogin(false)}
-              className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
-                !isLogin ? 'bg-background text-foreground shadow-card' : 'text-muted-foreground'
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -91,20 +102,31 @@ export default function AuthPage() {
                 className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm"
               />
             </div>
-            <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
-                <Lock className="w-4 h-4 text-primary" /> Password
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm"
-              />
-            </div>
+            {!isForgot && (
+              <div>
+                <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
+                  <Lock className="w-4 h-4 text-primary" /> Password
+                </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  placeholder="••••••••"
+                  className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+                />
+              </div>
+            )}
+            {isLogin && !isForgot && (
+              <button
+                type="button"
+                onClick={() => setIsForgot(true)}
+                className="text-xs text-primary hover:text-primary/80 transition-colors"
+              >
+                Forgot your password?
+              </button>
+            )}
             <button
               type="submit"
               disabled={loading}
@@ -112,6 +134,8 @@ export default function AuthPage() {
             >
               {loading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
+              ) : isForgot ? (
+                <><Mail className="w-4 h-4" /> Send Reset Link</>
               ) : isLogin ? (
                 <><LogIn className="w-4 h-4" /> Sign In</>
               ) : (
