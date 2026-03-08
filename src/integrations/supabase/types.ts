@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      farm_images: {
+        Row: {
+          ai_review: string | null
+          ai_suggestions: string[] | null
+          created_at: string
+          farm_id: string
+          id: string
+          image_url: string
+          quality_score: number | null
+          upload_date: string
+          user_id: string
+        }
+        Insert: {
+          ai_review?: string | null
+          ai_suggestions?: string[] | null
+          created_at?: string
+          farm_id: string
+          id?: string
+          image_url: string
+          quality_score?: number | null
+          upload_date?: string
+          user_id: string
+        }
+        Update: {
+          ai_review?: string | null
+          ai_suggestions?: string[] | null
+          created_at?: string
+          farm_id?: string
+          id?: string
+          image_url?: string
+          quality_score?: number | null
+          upload_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "farm_images_farm_id_fkey"
+            columns: ["farm_id"]
+            isOneToOne: false
+            referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       farms: {
         Row: {
           created_at: string
@@ -21,7 +65,9 @@ export type Database = {
           current_crop: string
           farm_size: number
           id: string
+          latitude: number | null
           location: string
+          longitude: number | null
           name: string
           soil_type: string
           updated_at: string
@@ -33,7 +79,9 @@ export type Database = {
           current_crop: string
           farm_size: number
           id?: string
+          latitude?: number | null
           location: string
+          longitude?: number | null
           name: string
           soil_type: string
           updated_at?: string
@@ -45,13 +93,59 @@ export type Database = {
           current_crop?: string
           farm_size?: number
           id?: string
+          latitude?: number | null
           location?: string
+          longitude?: number | null
           name?: string
           soil_type?: string
           updated_at?: string
           user_id?: string | null
         }
         Relationships: []
+      }
+      fertilizer_applications: {
+        Row: {
+          application_date: string
+          created_at: string
+          farm_id: string
+          fertilizer_name: string
+          id: string
+          notes: string | null
+          quantity: number
+          unit: string
+          user_id: string
+        }
+        Insert: {
+          application_date: string
+          created_at?: string
+          farm_id: string
+          fertilizer_name: string
+          id?: string
+          notes?: string | null
+          quantity: number
+          unit?: string
+          user_id: string
+        }
+        Update: {
+          application_date?: string
+          created_at?: string
+          farm_id?: string
+          fertilizer_name?: string
+          id?: string
+          notes?: string | null
+          quantity?: number
+          unit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fertilizer_applications_farm_id_fkey"
+            columns: ["farm_id"]
+            isOneToOne: false
+            referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
