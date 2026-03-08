@@ -3,7 +3,7 @@ import { Droplets, Leaf, Shield, TrendingUp, Activity, AlertTriangle, Loader2, C
 import MetricCard from '@/components/dashboard/MetricCard';
 import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
 import WeatherWidget from '@/components/dashboard/WeatherWidget';
-import SensorCharts from '@/components/dashboard/SensorCharts';
+import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
