@@ -38,6 +38,7 @@ export default function Dashboard() {
   const [farms, setFarms] = useState<FarmRow[]>([]);
   const [selectedFarm, setSelectedFarm] = useState<FarmRow | null>(null);
   const [loading, setLoading] = useState(true);
+  const [completedAlerts, setCompletedAlerts] = useState<Set<string>>(new Set());
   const { nutrients } = mockSensorData;
 
   useEffect(() => {
