@@ -46,6 +46,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route element={<ProtectedRoutes />}>
               <Route path="/" element={<FarmRegister />} />
               <Route path="/dashboard" element={<Dashboard />} />
