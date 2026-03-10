@@ -81,7 +81,7 @@ export default function CropAdvisor() {
   // Reset recommendations when farm changes
   useEffect(() => {
     setIsAI(false);
-    setCrops(mockCropRecommendations);
+    setCrops([]);
   }, [selectedFarm?.id]);
 
   if (farmLoading) {
