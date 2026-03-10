@@ -28,7 +28,7 @@ export default function CropAdvisor() {
   const { user } = useAuth();
   const [farms, setFarms] = useState<FarmRow[]>([]);
   const [selectedFarm, setSelectedFarm] = useState<FarmRow | null>(null);
-  const [crops, setCrops] = useState<CropRecommendation[]>(mockCropRecommendations);
+  const [crops, setCrops] = useState<CropRecommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [farmLoading, setFarmLoading] = useState(true);
   const [isAI, setIsAI] = useState(false);
