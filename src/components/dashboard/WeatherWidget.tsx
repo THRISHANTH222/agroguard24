@@ -73,13 +73,19 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
       if (data.error) throw new Error(data.error);
       
       setWeather(data);
-      setUsingMock(false);
+      // Check if backend returned fallback data
+      if (data.source === 'fallback') {
+        setUsingMock(true);
+        setError(data.warning || 'Using demo data');
+      } else {
+        setUsingMock(false);
+      }
     } catch (err: any) {
       console.error('Weather fetch error:', err);
       // Fallback to mock data
       setWeather(getMockWeather());
       setUsingMock(true);
-      setError('Using demo data - API key may need up to 2 hours to activate');
+      setError('Using demo data - could not reach weather service');
     } finally {
       setLoading(false);
     }
