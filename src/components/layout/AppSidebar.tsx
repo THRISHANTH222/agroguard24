@@ -2,25 +2,31 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Sprout, Bug, Droplets, TrendingUp,
-  ClipboardList, Bot, UserPlus, Leaf, LogOut
+  ClipboardList, UserPlus, Leaf, LogOut, Globe
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-
-const navItems = [
-  { to: '/', icon: UserPlus, label: 'Farm Setup' },
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/agents', icon: Bot, label: 'AI Agents' },
-  { to: '/tasks', icon: ClipboardList, label: 'Tasks' },
-  { to: '/crops', icon: Sprout, label: 'Crop Advisor' },
-  { to: '/disease', icon: Bug, label: 'Disease Detection' },
-  { to: '/irrigation', icon: Droplets, label: 'Irrigation' },
-  { to: '/market', icon: TrendingUp, label: 'Market Intel' },
-];
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function AppSidebar() {
   const location = useLocation();
   const { signOut, user } = useAuth();
+  const { t, language, setLanguage } = useLanguage();
   const username = user?.email ? user.email.split('@')[0] : 'user';
+
+  const navItems = [
+    { to: '/', icon: UserPlus, label: t('farmSetup') },
+    { to: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
+    { to: '/tasks', icon: ClipboardList, label: t('tasks') },
+    { to: '/crops', icon: Sprout, label: t('cropAdvisor') },
+    { to: '/disease', icon: Bug, label: t('diseaseDetection') },
+    { to: '/irrigation', icon: Droplets, label: t('irrigation') },
+    { to: '/market', icon: TrendingUp, label: t('marketIntel') },
+  ];
+
+  const handleChangeLanguage = () => {
+    localStorage.removeItem('agroguard-lang-selected');
+    window.location.reload();
+  };
 
   return (
     <aside className="fixed left-0 top-0 bottom-0 z-40 w-64 gradient-hero flex flex-col">
@@ -63,12 +69,21 @@ export default function AppSidebar() {
 
       <div className="p-4 m-3 rounded-lg bg-sidebar-accent/50 border border-sidebar-border">
         <p className="text-xs text-sidebar-foreground/60 truncate">@{username}</p>
-        <button
-          onClick={signOut}
-          className="flex items-center gap-2 mt-2 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" /> Sign Out
-        </button>
+        <div className="flex items-center justify-between mt-2">
+          <button
+            onClick={signOut}
+            className="flex items-center gap-2 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" /> {t('signOut')}
+          </button>
+          <button
+            onClick={handleChangeLanguage}
+            className="flex items-center gap-1 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground transition-colors"
+            title={t('changeLanguage')}
+          >
+            <Globe className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </aside>
   );
