@@ -1,0 +1,1 @@
+CREATE POLICY "Users can delete own farms" ON public.farms FOR DELETE TO authenticated USING (auth.uid() = user_id);
