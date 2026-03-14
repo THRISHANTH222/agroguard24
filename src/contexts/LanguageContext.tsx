@@ -662,6 +662,8 @@ const translations: Translations = {
     cropsSuitableFor: 'ന് അനുയോജ്യമായ വിളകൾ', groupedBySoilType: 'മണ്ണിന്റെ തരം അനുസരിച്ച് ഗ്രൂപ്പ്',
     registerFarmForCrops: 'സ്ഥാന-നിർദ്ദിഷ്ട വിള ഡാറ്റ കാണാൻ കൃഷിയിടം രജിസ്റ്റർ ചെയ്യുക',
     yield: 'വിളവ്', profit: 'ലാഭം', weatherForecast: 'കാലാവസ്ഥ പ്രവചനം', acres: 'ഏക്കർ',
+    irrigationMethod: 'ജലസേചന രീതി', irrigFlood: 'പ്രളയ ജലസേചനം', irrigDrip: 'ഡ്രിപ്പ് ജലസേചനം', irrigSprinkler: 'സ്പ്രിംക്ലർ', irrigFurrow: 'ചാല് ജലസേചനം', irrigRainfed: 'മഴ ആശ്രിതം (ജലസേചനം ഇല്ല)', irrigCenterPivot: 'സെന്റർ പിവറ്റ്',
+    waterEfficiencyReview: 'ജല കാര്യക്ഷമത അവലോകനം', efficiencyScore: 'കാര്യക്ഷമത സ്കോർ', waterWastage: 'കണക്കാക്കിയ ജല നഷ്ടം', recommendation: 'ശുപാർശ',
   },
   or: {
     welcome: 'ଏଗ୍ରୋଗାର୍ଡରେ ସ୍ୱାଗତ', selectLanguage: 'ଆପଣଙ୍କ ପସନ୍ଦର ଭାଷା ବାଛନ୍ତୁ', continue: 'ଜାରି ରଖନ୍ତୁ',
