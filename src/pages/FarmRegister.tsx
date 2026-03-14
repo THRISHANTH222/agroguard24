@@ -129,7 +129,7 @@ export default function FarmRegister() {
                   <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center"><Wheat className="w-5 h-5 text-primary" /></div>
                   <div>
                     <p className="font-medium text-foreground">{farm.name}</p>
-                    <p className="text-sm text-muted-foreground">{farm.location} · {farm.farm_size} {t('acres')} · {farm.current_crop}</p>
+                    <p className="text-sm text-muted-foreground">{farm.location} · {farm.farm_size} {t('acres')} · {farm.current_crop} · {t((IRRIGATION_METHODS.find(m => m.value === farm.irrigation_method)?.labelKey || 'irrigFlood') as any)}</p>
                     {farm.latitude && farm.longitude && <p className="text-xs text-muted-foreground/70">📍 {farm.latitude.toFixed(4)}, {farm.longitude.toFixed(4)}</p>}
                   </div>
                 </div>
