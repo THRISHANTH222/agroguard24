@@ -8,7 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
-interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; latitude: number | null; longitude: number | null; }
+interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; latitude: number | null; longitude: number | null; irrigation_method: string | null; }
 interface IrrigationItem { field: string; time: string; amount: string; duration: string; reason: string; status: 'scheduled' | 'planned' | 'skipped'; }
 
 function generateSchedule(farm: FarmRow): IrrigationItem[] {
