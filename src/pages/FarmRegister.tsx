@@ -11,7 +11,17 @@ import { Button } from '@/components/ui/button';
 interface Farm {
   id: string; name: string; location: string; farm_size: number; soil_type: string;
   current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null;
+  irrigation_method: string | null;
 }
+
+const IRRIGATION_METHODS = [
+  { value: 'flood', labelKey: 'irrigFlood' as const },
+  { value: 'drip', labelKey: 'irrigDrip' as const },
+  { value: 'sprinkler', labelKey: 'irrigSprinkler' as const },
+  { value: 'furrow', labelKey: 'irrigFurrow' as const },
+  { value: 'rainfed', labelKey: 'irrigRainfed' as const },
+  { value: 'center_pivot', labelKey: 'irrigCenterPivot' as const },
+];
 
 export default function FarmRegister() {
   const { user } = useAuth();
