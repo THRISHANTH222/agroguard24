@@ -485,6 +485,8 @@ const translations: Translations = {
     cropsSuitableFor: 'এর জন্য উপযুক্ত ফসল', groupedBySoilType: 'মাটির ধরন অনুযায়ী গোষ্ঠীবদ্ধ',
     registerFarmForCrops: 'অবস্থান-নির্দিষ্ট ফসল ডেটা দেখতে খামার নিবন্ধন করুন',
     yield: 'ফলন', profit: 'লাভ', weatherForecast: 'আবহাওয়া পূর্বাভাস', acres: 'একর',
+    irrigationMethod: 'সেচ পদ্ধতি', irrigFlood: 'বন্যা সেচ', irrigDrip: 'ড্রিপ সেচ', irrigSprinkler: 'স্প্রিংকলার', irrigFurrow: 'নালা সেচ', irrigRainfed: 'বৃষ্টি নির্ভর (সেচ ছাড়া)', irrigCenterPivot: 'সেন্টার পিভট',
+    waterEfficiencyReview: 'পানি দক্ষতা পর্যালোচনা', efficiencyScore: 'দক্ষতা স্কোর', waterWastage: 'আনুমানিক পানি অপচয়', recommendation: 'সুপারিশ',
   },
   gu: {
     welcome: 'એગ્રોગાર્ડમાં સ્વાગત છે', selectLanguage: 'તમારી પસંદગીની ભાષા પસંદ કરો', continue: 'ચાલુ રાખો',
