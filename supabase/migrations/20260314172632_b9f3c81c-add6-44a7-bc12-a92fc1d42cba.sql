@@ -1,0 +1,1 @@
+ALTER TABLE public.farms ADD COLUMN irrigation_method text DEFAULT 'flood';

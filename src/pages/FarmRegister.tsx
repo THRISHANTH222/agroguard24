@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2 } from 'lucide-react';
+import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2, Droplets } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,7 +11,17 @@ import { Button } from '@/components/ui/button';
 interface Farm {
   id: string; name: string; location: string; farm_size: number; soil_type: string;
   current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null;
+  irrigation_method: string | null;
 }
+
+const IRRIGATION_METHODS = [
+  { value: 'flood', labelKey: 'irrigFlood' as const },
+  { value: 'drip', labelKey: 'irrigDrip' as const },
+  { value: 'sprinkler', labelKey: 'irrigSprinkler' as const },
+  { value: 'furrow', labelKey: 'irrigFurrow' as const },
+  { value: 'rainfed', labelKey: 'irrigRainfed' as const },
+  { value: 'center_pivot', labelKey: 'irrigCenterPivot' as const },
+];
 
 export default function FarmRegister() {
   const { user } = useAuth();
@@ -24,6 +34,7 @@ export default function FarmRegister() {
   const [form, setForm] = useState({
     name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '',
     latitude: null as number | null, longitude: null as number | null,
+    irrigationMethod: 'flood',
   });
 
   useEffect(() => { if (!user) return; loadFarms(); }, [user]);
@@ -61,10 +72,11 @@ export default function FarmRegister() {
         soil_type: form.soilType.trim(), current_crop: form.currentCrop.trim(),
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
         user_id: user.id, latitude: form.latitude, longitude: form.longitude,
+        irrigation_method: form.irrigationMethod,
       });
       if (error) throw error;
       toast.success(t('farmAddedSuccess'));
-      setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null });
+      setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null, irrigationMethod: 'flood' });
       loadFarms();
     } catch (err: any) { toast.error(err.message || 'Failed to save farm'); }
     finally { setLoading(false); }
@@ -117,13 +129,19 @@ export default function FarmRegister() {
                   <div className="w-10 h-10 rounded-full bg-primary/15 flex items-center justify-center"><Wheat className="w-5 h-5 text-primary" /></div>
                   <div>
                     <p className="font-medium text-foreground">{farm.name}</p>
-                    <p className="text-sm text-muted-foreground">{farm.location} · {farm.farm_size} {t('acres')} · {farm.current_crop}</p>
+                    <p className="text-sm text-muted-foreground">{farm.location} · {farm.farm_size} {t('acres')} · {farm.current_crop} · {t((IRRIGATION_METHODS.find(m => m.value === farm.irrigation_method)?.labelKey || 'irrigFlood') as any)}</p>
                     {farm.latitude && farm.longitude && <p className="text-xs text-muted-foreground/70">📍 {farm.latitude.toFixed(4)}, {farm.longitude.toFixed(4)}</p>}
                   </div>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => deleteFarm(farm.id)} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
               </div>
-            ))}
+        ))}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: fields.length * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Droplets className="w-4 h-4 text-primary" /> {t('irrigationMethod')}</label>
+          <select value={form.irrigationMethod} onChange={(e) => update('irrigationMethod', e.target.value)} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {IRRIGATION_METHODS.map(m => <option key={m.value} value={m.value}>{t(m.labelKey as any)}</option>)}
+          </select>
+        </motion.div>
           </div>
         </div>
       )}

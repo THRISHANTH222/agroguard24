@@ -7,6 +7,7 @@ import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
+import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import { mockSensorData } from '@/data/mockData';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
-interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null; }
+interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null; irrigation_method: string | null; }
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -88,7 +89,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard icon={Activity} label={t('cropHealthScore')} value="78/100" variant="success" trend="up" trendValue="4%" />
         <MetricCard icon={Shield} label={t('climateRiskScore')} value={t('medium')} variant="warning" subtext={`3 ${t('activeRisksDetected')}`} />
-        <MetricCard icon={Droplets} label={t('waterEfficiency')} value="94%" variant="info" trend="up" trendValue="12%" />
+        <MetricCard icon={Droplets} label={t('waterEfficiency')} value={`${({drip:95,sprinkler:80,center_pivot:85,furrow:60,flood:45,rainfed:70} as Record<string,number>)[selectedFarm.irrigation_method||'flood']||45}%`} variant={((selectedFarm.irrigation_method||'flood')==='drip'||(selectedFarm.irrigation_method||'flood')==='center_pivot'||(selectedFarm.irrigation_method||'flood')==='sprinkler')?'info':'warning'} />
         <MetricCard icon={TrendingUp} label={t('yieldForecast')} value="+18%" variant="success" subtext={t('vsLastSeason')} />
       </div>
 
@@ -99,6 +100,7 @@ export default function Dashboard() {
         </div>
         <div className="space-y-5">
           <WeatherWidget latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} />
+          <WaterEfficiencyReview irrigationMethod={selectedFarm.irrigation_method || 'flood'} soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} farmSize={selectedFarm.farm_size} />
           <FertilizerTracker farmId={selectedFarm.id} />
           <FarmImageUpload farmId={selectedFarm.id} farmDetails={{ name: selectedFarm.name, soil_type: selectedFarm.soil_type, current_crop: selectedFarm.current_crop }} />
           <div className="rounded-xl border border-border gradient-card shadow-card p-5">
