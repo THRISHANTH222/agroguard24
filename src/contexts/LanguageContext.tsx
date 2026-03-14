@@ -367,6 +367,8 @@ const translations: Translations = {
     cropsSuitableFor: 'ಗೆ ಸೂಕ್ತ ಬೆಳೆಗಳು', groupedBySoilType: 'ಮಣ್ಣಿನ ಪ್ರಕಾರದ ಪ್ರಕಾರ ಗುಂಪು',
     registerFarmForCrops: 'ಸ್ಥಳ-ನಿರ್ದಿಷ್ಟ ಬೆಳೆ ಡೇಟಾ ನೋಡಲು ಹೊಲ ನೋಂದಣಿ ಮಾಡಿ',
     yield: 'ಇಳುವರಿ', profit: 'ಲಾಭ', weatherForecast: 'ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ', acres: 'ಎಕರೆ',
+    irrigationMethod: 'ನೀರಾವರಿ ವಿಧಾನ', irrigFlood: 'ಪ್ರವಾಹ ನೀರಾವರಿ', irrigDrip: 'ಹನಿ ನೀರಾವರಿ', irrigSprinkler: 'ಸ್ಪ್ರಿಂಕ್ಲರ್', irrigFurrow: 'ಕಾಲುವೆ ನೀರಾವರಿ', irrigRainfed: 'ಮಳೆಯಾಶ್ರಿತ (ನೀರಾವರಿ ಇಲ್ಲ)', irrigCenterPivot: 'ಸೆಂಟರ್ ಪಿವಟ್',
+    waterEfficiencyReview: 'ನೀರಿನ ದಕ್ಷತೆ ವಿಮರ್ಶೆ', efficiencyScore: 'ದಕ್ಷತೆ ಸ್ಕೋರ್', waterWastage: 'ಅಂದಾಜು ನೀರಿನ ವ್ಯರ್ಥ', recommendation: 'ಶಿಫಾರಸು',
   },
   mr: {
     welcome: 'अ‍ॅग्रोगार्डमध्ये आपले स्वागत', selectLanguage: 'आपली पसंतीची भाषा निवडा', continue: 'पुढे चला',
