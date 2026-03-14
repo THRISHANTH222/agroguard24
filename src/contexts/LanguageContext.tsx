@@ -721,6 +721,8 @@ const translations: Translations = {
     cropsSuitableFor: 'ପାଇଁ ଉପଯୁକ୍ତ ଫସଲ', groupedBySoilType: 'ମାଟି ପ୍ରକାର ଅନୁସାରେ ଗୋଷ୍ଠୀ',
     registerFarmForCrops: 'ସ୍ଥାନ-ନିର୍ଦ୍ଦିଷ୍ଟ ଫସଲ ତଥ୍ୟ ଦେଖିବାକୁ ଚାଷ ପଞ୍ଜୀକରଣ କରନ୍ତୁ',
     yield: 'ଉତ୍ପାଦନ', profit: 'ଲାଭ', weatherForecast: 'ପାଣିପାଗ ପୂର୍ବାନୁମାନ', acres: 'ଏକର',
+    irrigationMethod: 'ଜଳସେଚନ ପଦ୍ଧତି', irrigFlood: 'ବନ୍ୟା ଜଳସେଚନ', irrigDrip: 'ଟିପା ଜଳସେଚନ', irrigSprinkler: 'ସ୍ପ୍ରିଙ୍କଲର', irrigFurrow: 'ନାଳ ଜଳସେଚନ', irrigRainfed: 'ବର୍ଷା ଆଧାରିତ (ଜଳସେଚନ ବିନା)', irrigCenterPivot: 'ସେଣ୍ଟର ପିଭଟ',
+    waterEfficiencyReview: 'ଜଳ ଦକ୍ଷତା ସମୀକ୍ଷା', efficiencyScore: 'ଦକ୍ଷତା ସ୍କୋର', waterWastage: 'ଅନୁମାନିତ ଜଳ ଅପଚୟ', recommendation: 'ସୁପାରିଶ',
   },
 };
 
