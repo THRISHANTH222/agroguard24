@@ -603,6 +603,8 @@ const translations: Translations = {
     cropsSuitableFor: 'ਲਈ ਢੁਕਵੀਆਂ ਫ਼ਸਲਾਂ', groupedBySoilType: 'ਮਿੱਟੀ ਦੀ ਕਿਸਮ ਅਨੁਸਾਰ ਗਰੁੱਪ',
     registerFarmForCrops: 'ਥਾਂ-ਵਿਸ਼ੇਸ਼ ਫ਼ਸਲ ਡੇਟਾ ਦੇਖਣ ਲਈ ਖੇਤ ਰਜਿਸਟਰ ਕਰੋ',
     yield: 'ਝਾੜ', profit: 'ਲਾਭ', weatherForecast: 'ਮੌਸਮ ਦੀ ਭਵਿੱਖਬਾਣੀ', acres: 'ਏਕੜ',
+    irrigationMethod: 'ਸਿੰਚਾਈ ਵਿਧੀ', irrigFlood: 'ਹੜ੍ਹ ਸਿੰਚਾਈ', irrigDrip: 'ਡ੍ਰਿੱਪ ਸਿੰਚਾਈ', irrigSprinkler: 'ਸਪ੍ਰਿੰਕਲਰ', irrigFurrow: 'ਨਾਲੀ ਸਿੰਚਾਈ', irrigRainfed: 'ਮੀਂਹ ਆਧਾਰਿਤ (ਸਿੰਚਾਈ ਤੋਂ ਬਿਨਾਂ)', irrigCenterPivot: 'ਸੈਂਟਰ ਪਿਵਟ',
+    waterEfficiencyReview: 'ਪਾਣੀ ਕੁਸ਼ਲਤਾ ਸਮੀਖਿਆ', efficiencyScore: 'ਕੁਸ਼ਲਤਾ ਸਕੋਰ', waterWastage: 'ਅੰਦਾਜ਼ਾ ਪਾਣੀ ਬਰਬਾਦੀ', recommendation: 'ਸਿਫਾਰਸ਼',
   },
   ml: {
     welcome: 'അഗ്രോഗാർഡിലേക്ക് സ്വാഗതം', selectLanguage: 'നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക', continue: 'തുടരുക',
