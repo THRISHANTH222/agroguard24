@@ -80,7 +80,7 @@ export default function IrrigationPage() {
 
       <div className="rounded-xl border border-border gradient-card shadow-card p-5">
         <h3 className="font-display font-semibold text-foreground mb-1">{t('optimizedSchedule')}</h3>
-        <p className="text-xs text-muted-foreground mb-4">{selectedFarm.farm_size} {t('acres')} · {selectedFarm.soil_type} · {selectedFarm.location}</p>
+        <p className="text-xs text-muted-foreground mb-4">{selectedFarm.farm_size} {t('acres')} · {selectedFarm.soil_type} · {selectedFarm.location} · {selectedFarm.irrigation_method || 'Flood'}</p>
         <div className="space-y-3">
           {schedule.map((s, i) => (
             <motion.div key={s.field} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
