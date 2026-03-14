@@ -39,6 +39,10 @@ export type TranslationKey =
   | 'captureLocation' | 'gettingLocation' | 'gpsLocation' | 'saving' | 'farmAddedSuccess'
   | 'locationCaptured' | 'confirmDeleteFarm' | 'farmDeleted' | 'addAndManageFarms'
   | 'cropHistoryPlaceholder'
+  // Irrigation method
+  | 'irrigationMethod' | 'irrigFlood' | 'irrigDrip' | 'irrigSprinkler' | 'irrigFurrow' | 'irrigRainfed' | 'irrigCenterPivot'
+  // Water efficiency review
+  | 'waterEfficiencyReview' | 'efficiencyScore' | 'waterWastage' | 'recommendation'
   // Dashboard
   | 'farmDashboard' | 'gps' | 'notSet' | 'cropHealthScore' | 'climateRiskScore'
   | 'waterEfficiency' | 'yieldForecast' | 'soilNutrients' | 'activeRiskAlerts'
