@@ -308,6 +308,8 @@ const translations: Translations = {
     cropsSuitableFor: 'க்கு ஏற்ற பயிர்கள்', groupedBySoilType: 'மண் வகையின் படி குழுவாக',
     registerFarmForCrops: 'இடம் சார்ந்த பயிர் தரவு காண பண்ணை பதிவு செய்யவும்',
     yield: 'விளைச்சல்', profit: 'லாபம்', weatherForecast: 'வானிலை முன்னறிவிப்பு', acres: 'ஏக்கர்',
+    irrigationMethod: 'நீர்ப்பாசன முறை', irrigFlood: 'வெள்ள நீர்ப்பாசனம்', irrigDrip: 'சொட்டு நீர்ப்பாசனம்', irrigSprinkler: 'தெளிப்பான்', irrigFurrow: 'வாய்க்கால் நீர்ப்பாசனம்', irrigRainfed: 'மழை சார்ந்த (நீர்ப்பாசனம் இல்லை)', irrigCenterPivot: 'சென்டர் பிவட்',
+    waterEfficiencyReview: 'நீர் திறன் மதிப்பாய்வு', efficiencyScore: 'திறன் மதிப்பெண்', waterWastage: 'மதிப்பிடப்பட்ட நீர் விரயம்', recommendation: 'பரிந்துரை',
   },
   kn: {
     welcome: 'ಅಗ್ರೋಗಾರ್ಡ್‌ಗೆ ಸ್ವಾಗತ', selectLanguage: 'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', continue: 'ಮುಂದುವರಿಸಿ',
