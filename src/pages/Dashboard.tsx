@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
-interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null; }
+interface FarmRow { id: string; name: string; location: string; farm_size: number; soil_type: string; current_crop: string; crop_history: string[] | null; latitude: number | null; longitude: number | null; irrigation_method: string | null; }
 
 export default function Dashboard() {
   const { user } = useAuth();
