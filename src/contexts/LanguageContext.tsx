@@ -544,6 +544,8 @@ const translations: Translations = {
     cropsSuitableFor: 'માટે યોગ્ય પાક', groupedBySoilType: 'જમીનના પ્રકાર મુજબ જૂથ',
     registerFarmForCrops: 'સ્થાન-વિશિષ્ટ પાક ડેટા જોવા ખેતર નોંધણી કરો',
     yield: 'ઉપજ', profit: 'નફો', weatherForecast: 'હવામાન આગાહી', acres: 'એકર',
+    irrigationMethod: 'સિંચાઈ પદ્ધતિ', irrigFlood: 'પૂર સિંચાઈ', irrigDrip: 'ટપક સિંચાઈ', irrigSprinkler: 'છંટકાવ', irrigFurrow: 'ચાસ સિંચાઈ', irrigRainfed: 'વરસાદ આધારિત (સિંચાઈ વિના)', irrigCenterPivot: 'સેન્ટર પિવટ',
+    waterEfficiencyReview: 'પાણી કાર્યક્ષમતા સમીક્ષા', efficiencyScore: 'કાર્યક્ષમતા સ્કોર', waterWastage: 'અંદાજિત પાણીનો બગાડ', recommendation: 'ભલામણ',
   },
   pa: {
     welcome: 'ਐਗਰੋਗਾਰਡ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ', selectLanguage: 'ਆਪਣੀ ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ ਚੁਣੋ', continue: 'ਜਾਰੀ ਰੱਖੋ',
