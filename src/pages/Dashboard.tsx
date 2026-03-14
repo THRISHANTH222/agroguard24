@@ -89,7 +89,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard icon={Activity} label={t('cropHealthScore')} value="78/100" variant="success" trend="up" trendValue="4%" />
         <MetricCard icon={Shield} label={t('climateRiskScore')} value={t('medium')} variant="warning" subtext={`3 ${t('activeRisksDetected')}`} />
-        <MetricCard icon={Droplets} label={t('waterEfficiency')} value="94%" variant="info" trend="up" trendValue="12%" />
+        <MetricCard icon={Droplets} label={t('waterEfficiency')} value={`${({drip:95,sprinkler:80,center_pivot:85,furrow:60,flood:45,rainfed:70} as Record<string,number>)[selectedFarm.irrigation_method||'flood']||45}%`} variant={((selectedFarm.irrigation_method||'flood')==='drip'||(selectedFarm.irrigation_method||'flood')==='center_pivot'||(selectedFarm.irrigation_method||'flood')==='sprinkler')?'info':'warning'} />
         <MetricCard icon={TrendingUp} label={t('yieldForecast')} value="+18%" variant="success" subtext={t('vsLastSeason')} />
       </div>
 
