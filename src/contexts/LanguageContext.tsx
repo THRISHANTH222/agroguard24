@@ -426,6 +426,8 @@ const translations: Translations = {
     cropsSuitableFor: 'साठी योग्य पिके', groupedBySoilType: 'मातीच्या प्रकारानुसार गट',
     registerFarmForCrops: 'स्थान-विशिष्ट पीक डेटा पाहण्यासाठी शेत नोंदणी करा',
     yield: 'उत्पादन', profit: 'नफा', weatherForecast: 'हवामान अंदाज', acres: 'एकर',
+    irrigationMethod: 'सिंचन पद्धत', irrigFlood: 'पूर सिंचन', irrigDrip: 'ठिबक सिंचन', irrigSprinkler: 'तुषार सिंचन', irrigFurrow: 'सरी सिंचन', irrigRainfed: 'पावसावर अवलंबून (सिंचन नाही)', irrigCenterPivot: 'सेंटर पिव्हट',
+    waterEfficiencyReview: 'पाणी कार्यक्षमता पुनरावलोकन', efficiencyScore: 'कार्यक्षमता गुण', waterWastage: 'अंदाजे पाणी वाया', recommendation: 'शिफारस',
   },
   bn: {
     welcome: 'অ্যাগ্রোগার্ডে স্বাগতম', selectLanguage: 'আপনার পছন্দের ভাষা নির্বাচন করুন', continue: 'এগিয়ে যান',
