@@ -135,7 +135,13 @@ export default function FarmRegister() {
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => deleteFarm(farm.id)} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
               </div>
-            ))}
+        ))}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: fields.length * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Droplets className="w-4 h-4 text-primary" /> {t('irrigationMethod')}</label>
+          <select value={form.irrigationMethod} onChange={(e) => update('irrigationMethod', e.target.value)} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {IRRIGATION_METHODS.map(m => <option key={m.value} value={m.value}>{t(m.labelKey as any)}</option>)}
+          </select>
+        </motion.div>
           </div>
         </div>
       )}
