@@ -131,6 +131,8 @@ const translations: Translations = {
     cropsSuitableFor: 'Crops suitable for', groupedBySoilType: 'Grouped by soil type',
     registerFarmForCrops: 'Register a farm to see location-specific crop data',
     yield: 'Yield', profit: 'Profit', weatherForecast: 'Weather Forecast', acres: 'acres',
+    irrigationMethod: 'Irrigation Method', irrigFlood: 'Flood Irrigation', irrigDrip: 'Drip Irrigation', irrigSprinkler: 'Sprinkler', irrigFurrow: 'Furrow Irrigation', irrigRainfed: 'Rainfed (No Irrigation)', irrigCenterPivot: 'Center Pivot',
+    waterEfficiencyReview: 'Water Efficiency Review', efficiencyScore: 'Efficiency Score', waterWastage: 'Estimated Water Wastage', recommendation: 'Recommendation',
   },
   hi: {
     welcome: 'एग्रोगार्ड में आपका स्वागत है', selectLanguage: 'अपनी पसंदीदा भाषा चुनें', continue: 'जारी रखें',
