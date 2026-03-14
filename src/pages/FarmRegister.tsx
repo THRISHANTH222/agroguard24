@@ -76,7 +76,7 @@ export default function FarmRegister() {
       });
       if (error) throw error;
       toast.success(t('farmAddedSuccess'));
-      setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null });
+      setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null, irrigationMethod: 'flood' });
       loadFarms();
     } catch (err: any) { toast.error(err.message || 'Failed to save farm'); }
     finally { setLoading(false); }
