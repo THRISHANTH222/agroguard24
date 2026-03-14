@@ -34,6 +34,7 @@ export default function FarmRegister() {
   const [form, setForm] = useState({
     name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '',
     latitude: null as number | null, longitude: null as number | null,
+    irrigationMethod: 'flood',
   });
 
   useEffect(() => { if (!user) return; loadFarms(); }, [user]);
