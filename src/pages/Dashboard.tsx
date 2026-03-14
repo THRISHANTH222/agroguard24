@@ -7,6 +7,7 @@ import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
+import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import { mockSensorData } from '@/data/mockData';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { supabase } from '@/integrations/supabase/client';
