@@ -190,6 +190,8 @@ const translations: Translations = {
     cropsSuitableFor: 'के लिए उपयुक्त फसलें', groupedBySoilType: 'मिट्टी के प्रकार के अनुसार समूहित',
     registerFarmForCrops: 'स्थान-विशिष्ट फसल डेटा देखने के लिए खेत पंजीकृत करें',
     yield: 'उपज', profit: 'लाभ', weatherForecast: 'मौसम पूर्वानुमान', acres: 'एकड़',
+    irrigationMethod: 'सिंचाई विधि', irrigFlood: 'बाढ़ सिंचाई', irrigDrip: 'ड्रिप सिंचाई', irrigSprinkler: 'स्प्रिंकलर', irrigFurrow: 'नाली सिंचाई', irrigRainfed: 'वर्षा आधारित (बिना सिंचाई)', irrigCenterPivot: 'सेंटर पिवट',
+    waterEfficiencyReview: 'जल दक्षता समीक्षा', efficiencyScore: 'दक्षता स्कोर', waterWastage: 'अनुमानित जल बर्बादी', recommendation: 'सिफारिश',
   },
   te: {
     welcome: 'అగ్రోగార్డ్‌కు స్వాగతం', selectLanguage: 'మీ ఇష్టమైన భాషను ఎంచుకోండి', continue: 'కొనసాగించు',
