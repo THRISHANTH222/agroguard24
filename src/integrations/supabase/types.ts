@@ -65,6 +65,7 @@ export type Database = {
           current_crop: string
           farm_size: number
           id: string
+          irrigation_method: string | null
           latitude: number | null
           location: string
           longitude: number | null
@@ -79,6 +80,7 @@ export type Database = {
           current_crop: string
           farm_size: number
           id?: string
+          irrigation_method?: string | null
           latitude?: number | null
           location: string
           longitude?: number | null
@@ -93,6 +95,7 @@ export type Database = {
           current_crop?: string
           farm_size?: number
           id?: string
+          irrigation_method?: string | null
           latitude?: number | null
           location?: string
           longitude?: number | null
