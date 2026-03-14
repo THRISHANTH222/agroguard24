@@ -72,6 +72,7 @@ export default function FarmRegister() {
         soil_type: form.soilType.trim(), current_crop: form.currentCrop.trim(),
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
         user_id: user.id, latitude: form.latitude, longitude: form.longitude,
+        irrigation_method: form.irrigationMethod,
       });
       if (error) throw error;
       toast.success(t('farmAddedSuccess'));
