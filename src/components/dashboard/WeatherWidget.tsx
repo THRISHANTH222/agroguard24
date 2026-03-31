@@ -140,8 +140,8 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
       {usingMock && (
         <div className="mb-3 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5" />
-          {latitude && longitude 
-            ? 'Using demo data - Weather API key activating...'
+          {hasCoords 
+            ? `Using demo data - Weather API key activating... (${latitude?.toFixed(2)}, ${longitude?.toFixed(2)})`
             : 'Add GPS location to your farm for real weather data'}
         </div>
       )}
