@@ -58,31 +58,36 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [usingMock, setUsingMock] = useState(false);
 
+  const hasCoords = latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined;
+
   const fetchWeather = async () => {
-    if (!latitude || !longitude) return;
+    if (!hasCoords) return;
     
     setLoading(true);
     setError(null);
     
     try {
+      console.log('Fetching weather for:', latitude, longitude);
       const { data, error: fnError } = await supabase.functions.invoke('weather', {
-        body: { latitude, longitude },
+        body: { latitude: Number(latitude), longitude: Number(longitude) },
       });
       
+      console.log('Weather response:', data, 'Error:', fnError);
+      
       if (fnError) throw new Error(fnError.message);
+      if (!data) throw new Error('No data returned');
       if (data.error) throw new Error(data.error);
       
       setWeather(data);
-      // Check if backend returned fallback data
       if (data.source === 'fallback') {
         setUsingMock(true);
         setError(data.warning || 'Using demo data');
       } else {
         setUsingMock(false);
+        setError(null);
       }
     } catch (err: any) {
       console.error('Weather fetch error:', err);
-      // Fallback to mock data
       setWeather(getMockWeather());
       setUsingMock(true);
       setError('Using demo data - could not reach weather service');
@@ -92,10 +97,9 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
   };
 
   useEffect(() => {
-    if (latitude && longitude) {
+    if (hasCoords) {
       fetchWeather();
     } else {
-      // Use mock data when no coordinates
       setWeather(getMockWeather());
       setUsingMock(true);
     }
@@ -136,8 +140,8 @@ export default function WeatherWidget({ latitude, longitude }: Props) {
       {usingMock && (
         <div className="mb-3 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5" />
-          {latitude && longitude 
-            ? 'Using demo data - Weather API key activating...'
+          {hasCoords 
+            ? `Using demo data - Weather API key activating... (${latitude?.toFixed(2)}, ${longitude?.toFixed(2)})`
             : 'Add GPS location to your farm for real weather data'}
         </div>
       )}
