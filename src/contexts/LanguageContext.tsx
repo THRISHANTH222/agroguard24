@@ -39,6 +39,7 @@ export type TranslationKey =
   | 'captureLocation' | 'gettingLocation' | 'gpsLocation' | 'saving' | 'farmAddedSuccess'
   | 'locationCaptured' | 'confirmDeleteFarm' | 'farmDeleted' | 'addAndManageFarms'
   | 'cropHistoryPlaceholder'
+  | 'farmLocation' | 'useGPS' | 'typeManually' | 'locationDetected' | 'typeLocationPlaceholder'
   // Irrigation method
   | 'irrigationMethod' | 'irrigFlood' | 'irrigDrip' | 'irrigSprinkler' | 'irrigFurrow' | 'irrigRainfed' | 'irrigCenterPivot'
   // Water efficiency review
