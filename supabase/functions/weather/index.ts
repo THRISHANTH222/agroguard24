@@ -121,29 +121,36 @@ serve(async (req) => {
 
     const alerts: WeatherResponse["alerts"] = [];
 
+    // 🔥 Heatwave alerts
     if (current.temp > 40) {
-      alerts.push({ type: "heat", severity: "high", message: "Extreme heat warning - risk of crop stress" });
+      alerts.push({ type: "heat", severity: "high", message: "🔥 Heatwave Alert — Extreme heat risk, crops under severe stress. Increase irrigation immediately." });
     } else if (current.temp > 35) {
-      alerts.push({ type: "heat", severity: "medium", message: "High temperature alert - increase irrigation" });
+      alerts.push({ type: "heat", severity: "medium", message: "🌡️ High Temperature — Consider increasing irrigation frequency to prevent wilting." });
     }
 
+    // ❄️ Frost alerts
     if (current.temp < 5) {
-      alerts.push({ type: "frost", severity: "high", message: "Frost risk - protect sensitive crops" });
+      alerts.push({ type: "frost", severity: "high", message: "❄️ Frost Risk — Protect sensitive crops with covers or mulching." });
     }
 
+    // 🌧️ Rainfall alerts
     const maxRain = Math.max(...forecast.map((f) => f.rain), 0);
     if (maxRain > 80) {
-      alerts.push({ type: "rain", severity: "high", message: "Heavy rainfall expected - prepare for waterlogging" });
+      alerts.push({ type: "rain", severity: "high", message: "🌧️ Heavy Rain Warning — Waterlogging risk, ensure proper field drainage." });
     } else if (maxRain > 50) {
-      alerts.push({ type: "rain", severity: "medium", message: "Moderate rainfall expected - adjust irrigation" });
+      alerts.push({ type: "rain", severity: "medium", message: "🌦️ Moderate Rain Expected — Adjust irrigation schedules accordingly." });
     }
 
+    // 🏜️ Drought risk
     if (current.humidity < 30 && maxRain < 20) {
-      alerts.push({ type: "drought", severity: "medium", message: "Low humidity, minimal rain expected - drought risk" });
+      alerts.push({ type: "drought", severity: "medium", message: "🏜️ Drought Risk — Low humidity with minimal rain expected. Conserve water." });
     }
 
-    if (current.windSpeed > 50) {
-      alerts.push({ type: "wind", severity: "high", message: "Strong winds expected - secure crops and equipment" });
+    // 🌪️ Storm / wind alerts
+    if (current.windSpeed > 60) {
+      alerts.push({ type: "wind", severity: "high", message: "🌪️ Storm Alert — Dangerous winds expected. Secure equipment and protect crops." });
+    } else if (current.windSpeed > 50) {
+      alerts.push({ type: "wind", severity: "medium", message: "💨 Strong Wind Advisory — Monitor fields and secure lightweight structures." });
     }
 
     return json({ current, forecast, alerts, source: "live" });
