@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2, Droplets } from 'lucide-react';
+import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2, Droplets, Locate, Keyboard } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,6 +31,7 @@ export default function FarmRegister() {
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [gettingLocation, setGettingLocation] = useState(false);
+  const [locationMode, setLocationMode] = useState<'gps' | 'manual'>('gps');
   const [form, setForm] = useState({
     name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '',
     latitude: null as number | null, longitude: null as number | null,
@@ -49,14 +50,52 @@ export default function FarmRegister() {
     finally { setChecking(false); }
   };
 
+  const reverseGeocode = async (lat: number, lng: number): Promise<string> => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=10`);
+      const data = await res.json();
+      if (data?.address) {
+        const { state_district, county, state, country } = data.address;
+        const parts = [state_district || county, state, country].filter(Boolean);
+        return parts.join(', ') || data.display_name || '';
+      }
+      return data?.display_name || '';
+    } catch {
+      return '';
+    }
+  };
+
   const getLocation = () => {
     if (!navigator.geolocation) { toast.error('Geolocation is not supported by your browser'); return; }
     setGettingLocation(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => { setForm(prev => ({ ...prev, latitude: position.coords.latitude, longitude: position.coords.longitude })); toast.success(t('locationCaptured')); setGettingLocation(false); },
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setForm(prev => ({ ...prev, latitude: lat, longitude: lng }));
+        const locationName = await reverseGeocode(lat, lng);
+        if (locationName) {
+          setForm(prev => ({ ...prev, location: locationName }));
+        }
+        toast.success(t('locationCaptured'));
+        setGettingLocation(false);
+      },
       () => { toast.error('Failed to get location. Please enable location access.'); setGettingLocation(false); },
       { enableHighAccuracy: true, timeout: 10000 }
     );
+  };
+
+  const forwardGeocode = async (query: string): Promise<{ lat: number; lon: number } | null> => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`);
+      const data = await res.json();
+      if (data?.[0]) {
+        return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+      }
+      return null;
+    } catch {
+      return null;
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,19 +103,33 @@ export default function FarmRegister() {
     if (!user) return;
     const farmSize = parseFloat(form.farmSize);
     if (!Number.isFinite(farmSize) || farmSize <= 0) { toast.error('Farm size must be greater than 0'); return; }
-    if (!form.latitude || !form.longitude) { toast.error('Please capture farm location using GPS'); return; }
+    if (!form.location.trim()) { toast.error('Please provide a farm location'); return; }
+
     setLoading(true);
+    let lat = form.latitude;
+    let lng = form.longitude;
+
+    // If manual mode and no coords, try forward geocoding
+    if (locationMode === 'manual' && (lat === null || lng === null)) {
+      const coords = await forwardGeocode(form.location.trim());
+      if (coords) {
+        lat = coords.lat;
+        lng = coords.lon;
+      }
+    }
+
     try {
       const { error } = await supabase.from('farms').insert({
         name: form.name.trim(), location: form.location.trim(), farm_size: farmSize,
         soil_type: form.soilType.trim(), current_crop: form.currentCrop.trim(),
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
-        user_id: user.id, latitude: form.latitude, longitude: form.longitude,
+        user_id: user.id, latitude: lat, longitude: lng,
         irrigation_method: form.irrigationMethod,
       });
       if (error) throw error;
       toast.success(t('farmAddedSuccess'));
       setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null, irrigationMethod: 'flood' });
+      setLocationMode('gps');
       loadFarms();
     } catch (err: any) { toast.error(err.message || 'Failed to save farm'); }
     finally { setLoading(false); }
@@ -98,7 +151,6 @@ export default function FarmRegister() {
 
   const fields = [
     { key: 'name', label: t('farmName'), icon: UserPlus, placeholder: 'e.g., Green Valley Farm', type: 'text' },
-    { key: 'location', label: t('location'), icon: MapPin, placeholder: 'e.g., Punjab, India', type: 'text' },
     { key: 'farmSize', label: t('farmSize'), icon: Ruler, placeholder: 'e.g., 25', type: 'number' },
     { key: 'soilType', label: t('soilType'), icon: Layers, placeholder: 'e.g., Alluvial, Clay, Sandy', type: 'text' },
     { key: 'currentCrop', label: t('currentCrop'), icon: Wheat, placeholder: 'e.g., Wheat', type: 'text' },
@@ -135,34 +187,100 @@ export default function FarmRegister() {
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => deleteFarm(farm.id)} className="text-destructive hover:text-destructive"><Trash2 className="w-4 h-4" /></Button>
               </div>
-        ))}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: fields.length * 0.04 }}>
-          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Droplets className="w-4 h-4 text-primary" /> {t('irrigationMethod')}</label>
-          <select value={form.irrigationMethod} onChange={(e) => update('irrigationMethod', e.target.value)} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-            {IRRIGATION_METHODS.map(m => <option key={m.value} value={m.value}>{t(m.labelKey as any)}</option>)}
-          </select>
-        </motion.div>
+            ))}
           </div>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="rounded-xl border border-border gradient-card shadow-card p-6 space-y-5">
         <div className="flex items-center gap-2"><Plus className="w-5 h-5 text-primary" /><h3 className="font-display font-semibold text-foreground">{t('addNewFarm')}</h3></div>
+        
         {fields.map((f, i) => (
           <motion.div key={f.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
             <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><f.icon className="w-4 h-4 text-primary" /> {f.label}</label>
             <input type={f.type} placeholder={f.placeholder} value={form[f.key as keyof typeof form] as string} onChange={(e) => update(f.key, e.target.value)} required className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
           </motion.div>
         ))}
-        <div>
-          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Navigation className="w-4 h-4 text-primary" /> {t('gpsLocation')}</label>
-          <div className="flex gap-3">
-            <Button type="button" variant="outline" onClick={getLocation} disabled={gettingLocation} className="gap-2">
-              {gettingLocation ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('gettingLocation')}</> : <><Navigation className="w-4 h-4" /> {t('captureLocation')}</>}
-            </Button>
-            {form.latitude && form.longitude && <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-success/15 text-success text-sm"><CheckCircle2 className="w-4 h-4" />{form.latitude.toFixed(4)}, {form.longitude.toFixed(4)}</div>}
+
+        {/* Unified Farm Location */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: fields.length * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-3">
+            <MapPin className="w-4 h-4 text-primary" /> {t('farmLocation')}
+          </label>
+          
+          {/* Mode toggle */}
+          <div className="flex gap-2 mb-3">
+            <button
+              type="button"
+              onClick={() => setLocationMode('gps')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-medium transition-all ${
+                locationMode === 'gps'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-accent/50 text-muted-foreground hover:bg-accent'
+              }`}
+            >
+              <Locate className="w-4 h-4" /> {t('useGPS')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocationMode('manual')}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-medium transition-all ${
+                locationMode === 'manual'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-accent/50 text-muted-foreground hover:bg-accent'
+              }`}
+            >
+              <Keyboard className="w-4 h-4" /> {t('typeManually')}
+            </button>
           </div>
-        </div>
+
+          {/* GPS mode */}
+          {locationMode === 'gps' && (
+            <div className="space-y-3">
+              <Button type="button" variant="outline" onClick={getLocation} disabled={gettingLocation} className="w-full gap-2">
+                {gettingLocation
+                  ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('gettingLocation')}</>
+                  : <><Navigation className="w-4 h-4" /> {t('captureLocation')}</>
+                }
+              </Button>
+              {form.latitude !== null && form.longitude !== null && (
+                <div className="p-3 rounded-lg bg-success/15 border border-success/20 space-y-1">
+                  <div className="flex items-center gap-2 text-success text-sm font-medium">
+                    <CheckCircle2 className="w-4 h-4" /> {t('locationDetected')}
+                  </div>
+                  <p className="text-xs text-muted-foreground">📍 {form.latitude.toFixed(4)}, {form.longitude.toFixed(4)}</p>
+                  {form.location && <p className="text-sm text-foreground">{form.location}</p>}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Manual mode */}
+          {locationMode === 'manual' && (
+            <div className="space-y-2">
+              <input
+                type="text"
+                placeholder={t('typeLocationPlaceholder')}
+                value={form.location}
+                onChange={(e) => update('location', e.target.value)}
+                required
+                className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm"
+              />
+              <p className="text-xs text-muted-foreground">
+                GPS coordinates will be auto-detected from the location name
+              </p>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Irrigation method */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (fields.length + 1) * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Droplets className="w-4 h-4 text-primary" /> {t('irrigationMethod')}</label>
+          <select value={form.irrigationMethod} onChange={(e) => update('irrigationMethod', e.target.value)} className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+            {IRRIGATION_METHODS.map(m => <option key={m.value} value={m.value}>{t(m.labelKey as any)}</option>)}
+          </select>
+        </motion.div>
+
         <button type="submit" disabled={loading} className="w-full py-3 rounded-lg bg-primary text-primary-foreground font-display font-semibold text-sm hover:bg-primary/90 shadow-glow-primary transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
           {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('saving')}</> : t('addFarm')}
         </button>

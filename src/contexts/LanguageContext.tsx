@@ -39,6 +39,7 @@ export type TranslationKey =
   | 'captureLocation' | 'gettingLocation' | 'gpsLocation' | 'saving' | 'farmAddedSuccess'
   | 'locationCaptured' | 'confirmDeleteFarm' | 'farmDeleted' | 'addAndManageFarms'
   | 'cropHistoryPlaceholder'
+  | 'farmLocation' | 'useGPS' | 'typeManually' | 'locationDetected' | 'typeLocationPlaceholder'
   // Irrigation method
   | 'irrigationMethod' | 'irrigFlood' | 'irrigDrip' | 'irrigSprinkler' | 'irrigFurrow' | 'irrigRainfed' | 'irrigCenterPivot'
   // Water efficiency review
@@ -94,6 +95,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'Are you sure you want to delete this farm?', farmDeleted: 'Farm deleted',
     addAndManageFarms: 'Add and manage your farms with GPS location',
     cropHistoryPlaceholder: 'e.g., Wheat, Rice, Maize',
+    farmLocation: 'Farm Location', useGPS: 'Use my GPS location', typeManually: 'Type location manually', locationDetected: 'Location detected', typeLocationPlaceholder: 'e.g., Punjab, India',
     farmDashboard: 'Farm Dashboard', gps: 'GPS', notSet: 'Not set',
     cropHealthScore: 'Crop Health Score', climateRiskScore: 'Climate Risk Score',
     waterEfficiency: 'Water Efficiency', yieldForecast: 'Yield Forecast',
@@ -153,6 +155,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'क्या आप वाकई इस खेत को हटाना चाहते हैं?', farmDeleted: 'खेत हटाया गया',
     addAndManageFarms: 'GPS स्थान के साथ अपने खेत जोड़ें और प्रबंधित करें',
     cropHistoryPlaceholder: 'जैसे, गेहूं, चावल, मक्का',
+    farmLocation: 'खेत का स्थान', useGPS: 'मेरा GPS स्थान उपयोग करें', typeManually: 'स्थान टाइप करें', locationDetected: 'स्थान पता चला', typeLocationPlaceholder: 'जैसे, पंजाब, भारत',
     farmDashboard: 'खेत डैशबोर्ड', gps: 'GPS', notSet: 'सेट नहीं',
     cropHealthScore: 'फसल स्वास्थ्य स्कोर', climateRiskScore: 'जलवायु जोखिम स्कोर',
     waterEfficiency: 'जल दक्षता', yieldForecast: 'उपज पूर्वानुमान',
@@ -212,6 +215,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'మీరు ఈ పొలాన్ని తొలగించాలనుకుంటున్నారా?', farmDeleted: 'పొలం తొలగించబడింది',
     addAndManageFarms: 'GPS స్థానంతో మీ పొలాలను జోడించండి మరియు నిర్వహించండి',
     cropHistoryPlaceholder: 'ఉదా., గోధుమ, వరి, మొక్కజొన్న',
+    farmLocation: 'పొలం స్థానం', useGPS: 'నా GPS స్థానం ఉపయోగించు', typeManually: 'స్థానం టైప్ చేయండి', locationDetected: 'స్థానం గుర్తించబడింది', typeLocationPlaceholder: 'ఉదా., ఆంధ్రప్రదేశ్, భారతదేశం',
     farmDashboard: 'పొలం డాష్‌బోర్డ్', gps: 'GPS', notSet: 'సెట్ చేయలేదు',
     cropHealthScore: 'పంట ఆరోగ్య స్కోర్', climateRiskScore: 'వాతావరణ రిస్క్ స్కోర్',
     waterEfficiency: 'నీటి సామర్థ్యం', yieldForecast: 'దిగుబడి అంచనా',
@@ -271,6 +275,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'இந்த பண்ணையை நீக்க விரும்புகிறீர்களா?', farmDeleted: 'பண்ணை நீக்கப்பட்டது',
     addAndManageFarms: 'GPS இடத்துடன் உங்கள் பண்ணைகளைச் சேர்த்து நிர்வகிக்கவும்',
     cropHistoryPlaceholder: 'எ.கா., கோதுமை, அரிசி, மக்காச்சோளம்',
+    farmLocation: 'பண்ணை இடம்', useGPS: 'என் GPS இடம் பயன்படுத்து', typeManually: 'இடம் டைப் செய்யவும்', locationDetected: 'இடம் கண்டறியப்பட்டது', typeLocationPlaceholder: 'எ.கா., தமிழ்நாடு, இந்தியா',
     farmDashboard: 'பண்ணை டாஷ்போர்டு', gps: 'GPS', notSet: 'அமைக்கப்படவில்லை',
     cropHealthScore: 'பயிர் ஆரோக்கிய மதிப்பெண்', climateRiskScore: 'காலநிலை ஆபத்து மதிப்பெண்',
     waterEfficiency: 'நீர் திறன்', yieldForecast: 'விளைச்சல் முன்னறிவிப்பு',
@@ -330,6 +335,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'ನೀವು ಈ ಹೊಲವನ್ನು ಅಳಿಸಲು ಬಯಸುತ್ತೀರಾ?', farmDeleted: 'ಹೊಲ ಅಳಿಸಲಾಗಿದೆ',
     addAndManageFarms: 'GPS ಸ್ಥಳದೊಂದಿಗೆ ನಿಮ್ಮ ಹೊಲಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ',
     cropHistoryPlaceholder: 'ಉದಾ., ಗೋಧಿ, ಅಕ್ಕಿ, ಮೆಕ್ಕೆಜೋಳ',
+    farmLocation: 'ಹೊಲದ ಸ್ಥಳ', useGPS: 'ನನ್ನ GPS ಸ್ಥಳ ಬಳಸಿ', typeManually: 'ಸ್ಥಳ ಟೈಪ್ ಮಾಡಿ', locationDetected: 'ಸ್ಥಳ ಪತ್ತೆಯಾಗಿದೆ', typeLocationPlaceholder: 'ಉದಾ., ಕರ್ನಾಟಕ, ಭಾರತ',
     farmDashboard: 'ಹೊಲ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', gps: 'GPS', notSet: 'ಹೊಂದಿಸಲಾಗಿಲ್ಲ',
     cropHealthScore: 'ಬೆಳೆ ಆರೋಗ್ಯ ಸ್ಕೋರ್', climateRiskScore: 'ಹವಾಮಾನ ಅಪಾಯ ಸ್ಕೋರ್',
     waterEfficiency: 'ನೀರಿನ ದಕ್ಷತೆ', yieldForecast: 'ಇಳುವರಿ ಮುನ್ಸೂಚನೆ',
@@ -389,6 +395,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'तुम्हाला हे शेत हटवायचे आहे का?', farmDeleted: 'शेत हटवले',
     addAndManageFarms: 'GPS ठिकाणासह तुमची शेते जोडा आणि व्यवस्थापित करा',
     cropHistoryPlaceholder: 'उदा., गहू, तांदूळ, मका',
+    farmLocation: 'शेताचे ठिकाण', useGPS: 'माझे GPS ठिकाण वापरा', typeManually: 'ठिकाण टाइप करा', locationDetected: 'ठिकाण सापडले', typeLocationPlaceholder: 'उदा., महाराष्ट्र, भारत',
     farmDashboard: 'शेत डॅशबोर्ड', gps: 'GPS', notSet: 'सेट नाही',
     cropHealthScore: 'पीक आरोग्य गुण', climateRiskScore: 'हवामान धोका गुण',
     waterEfficiency: 'पाणी कार्यक्षमता', yieldForecast: 'उत्पादन अंदाज',
@@ -448,6 +455,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'আপনি কি এই খামারটি মুছতে চান?', farmDeleted: 'খামার মুছে ফেলা হয়েছে',
     addAndManageFarms: 'GPS অবস্থান সহ আপনার খামার যোগ করুন এবং পরিচালনা করুন',
     cropHistoryPlaceholder: 'যেমন, গম, ধান, ভুট্টা',
+    farmLocation: 'খামারের অবস্থান', useGPS: 'আমার GPS অবস্থান ব্যবহার করুন', typeManually: 'অবস্থান টাইপ করুন', locationDetected: 'অবস্থান সনাক্ত হয়েছে', typeLocationPlaceholder: 'যেমন, পশ্চিমবঙ্গ, ভারত',
     farmDashboard: 'খামার ড্যাশবোর্ড', gps: 'GPS', notSet: 'সেট করা হয়নি',
     cropHealthScore: 'ফসল স্বাস্থ্য স্কোর', climateRiskScore: 'জলবায়ু ঝুঁকি স্কোর',
     waterEfficiency: 'পানি দক্ষতা', yieldForecast: 'ফলন পূর্বাভাস',
@@ -507,6 +515,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'શું તમે ખરેખર આ ખેતર કાઢી નાખવા માંગો છો?', farmDeleted: 'ખેતર કાઢી નાખ્યું',
     addAndManageFarms: 'GPS સ્થાન સાથે તમારા ખેતરો ઉમેરો અને વ્યવસ્થાપિત કરો',
     cropHistoryPlaceholder: 'દા.ત., ઘઉં, ચોખા, મકાઈ',
+    farmLocation: 'ખેતરનું સ્થાન', useGPS: 'મારું GPS સ્થાન વાપરો', typeManually: 'સ્થાન ટાઈપ કરો', locationDetected: 'સ્થાન શોધાયું', typeLocationPlaceholder: 'દા.ત., ગુજરાત, ભારત',
     farmDashboard: 'ખેતર ડેશબોર્ડ', gps: 'GPS', notSet: 'સેટ નથી',
     cropHealthScore: 'પાક આરોગ્ય સ્કોર', climateRiskScore: 'આબોહવા જોખમ સ્કોર',
     waterEfficiency: 'પાણી કાર્યક્ષમતા', yieldForecast: 'ઉપજ આગાહી',
@@ -566,6 +575,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'ਕੀ ਤੁਸੀਂ ਇਸ ਖੇਤ ਨੂੰ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?', farmDeleted: 'ਖੇਤ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ',
     addAndManageFarms: 'GPS ਥਾਂ ਨਾਲ ਆਪਣੇ ਖੇਤ ਜੋੜੋ ਅਤੇ ਪ੍ਰਬੰਧਿਤ ਕਰੋ',
     cropHistoryPlaceholder: 'ਜਿਵੇਂ, ਕਣਕ, ਚਾਵਲ, ਮੱਕੀ',
+    farmLocation: 'ਖੇਤ ਦੀ ਥਾਂ', useGPS: 'ਮੇਰੀ GPS ਥਾਂ ਵਰਤੋ', typeManually: 'ਥਾਂ ਟਾਈਪ ਕਰੋ', locationDetected: 'ਥਾਂ ਲੱਭੀ', typeLocationPlaceholder: 'ਜਿਵੇਂ, ਪੰਜਾਬ, ਭਾਰਤ',
     farmDashboard: 'ਖੇਤ ਡੈਸ਼ਬੋਰਡ', gps: 'GPS', notSet: 'ਸੈੱਟ ਨਹੀਂ',
     cropHealthScore: 'ਫ਼ਸਲ ਸਿਹਤ ਸਕੋਰ', climateRiskScore: 'ਮੌਸਮ ਖ਼ਤਰਾ ਸਕੋਰ',
     waterEfficiency: 'ਪਾਣੀ ਕੁਸ਼ਲਤਾ', yieldForecast: 'ਝਾੜ ਅਨੁਮਾਨ',
@@ -625,6 +635,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'ഈ കൃഷിയിടം ഇല്ലാതാക്കണോ?', farmDeleted: 'കൃഷിയിടം ഇല്ലാതാക്കി',
     addAndManageFarms: 'GPS സ്ഥാനത്തോടെ നിങ്ങളുടെ കൃഷിയിടങ്ങൾ ചേർക്കുകയും നിയന്ത്രിക്കുകയും ചെയ്യുക',
     cropHistoryPlaceholder: 'ഉദാ., ഗോതമ്പ്, അരി, ചോളം',
+    farmLocation: 'കൃഷിയിടത്തിന്റെ സ്ഥാനം', useGPS: 'എന്റെ GPS സ്ഥാനം ഉപയോഗിക്കുക', typeManually: 'സ്ഥാനം ടൈപ്പ് ചെയ്യുക', locationDetected: 'സ്ഥാനം കണ്ടെത്തി', typeLocationPlaceholder: 'ഉദാ., കേരളം, ഇന്ത്യ',
     farmDashboard: 'കൃഷിയിട ഡാഷ്ബോർഡ്', gps: 'GPS', notSet: 'സെറ്റ് ചെയ്തിട്ടില്ല',
     cropHealthScore: 'വിള ആരോഗ്യ സ്കോർ', climateRiskScore: 'കാലാവസ്ഥ അപകട സ്കോർ',
     waterEfficiency: 'ജല കാര്യക്ഷമത', yieldForecast: 'വിളവ് പ്രവചനം',
@@ -684,6 +695,7 @@ const translations: Translations = {
     confirmDeleteFarm: 'ଆପଣ ଏହି ଚାଷ ବିଲୋପ କରିବାକୁ ଚାହୁଛନ୍ତି କି?', farmDeleted: 'ଚାଷ ବିଲୋପ ହେଲା',
     addAndManageFarms: 'GPS ସ୍ଥାନ ସହ ଆପଣଙ୍କ ଚାଷ ଯୋଡ଼ନ୍ତୁ ଏବଂ ପରିଚାଳନା କରନ୍ତୁ',
     cropHistoryPlaceholder: 'ଯଥା, ଗହମ, ଧାନ, ମକା',
+    farmLocation: 'ଚାଷ ସ୍ଥାନ', useGPS: 'ମୋର GPS ସ୍ଥାନ ବ୍ୟବହାର କରନ୍ତୁ', typeManually: 'ସ୍ଥାନ ଟାଇପ୍ କରନ୍ତୁ', locationDetected: 'ସ୍ଥାନ ଚିହ୍ନଟ ହେଲା', typeLocationPlaceholder: 'ଯଥା, ଓଡ଼ିଶା, ଭାରତ',
     farmDashboard: 'ଚାଷ ଡ୍ୟାସବୋର୍ଡ', gps: 'GPS', notSet: 'ସେଟ ହୋଇନାହିଁ',
     cropHealthScore: 'ଫସଲ ସ୍ୱାସ୍ଥ୍ୟ ସ୍କୋର', climateRiskScore: 'ଜଳବାୟୁ ବିପଦ ସ୍କୋର',
     waterEfficiency: 'ଜଳ ଦକ୍ଷତା', yieldForecast: 'ଉତ୍ପାଦନ ପୂର୍ବାନୁମାନ',
