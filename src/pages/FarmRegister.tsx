@@ -86,16 +86,35 @@ export default function FarmRegister() {
   };
 
   const forwardGeocode = async (query: string): Promise<{ lat: number; lon: number } | null> => {
-    try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1`);
-      const data = await res.json();
-      if (data?.[0]) {
-        return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+    // Try progressively simpler versions of the query
+    const attempts = [query];
+    const parts = query.split(',').map(p => p.trim()).filter(Boolean);
+    if (parts.length > 1) {
+      // Try last N parts (e.g., "JNTU Anantapur" then "Anantapur")
+      for (let i = 1; i < parts.length; i++) {
+        attempts.push(parts.slice(i).join(', '));
       }
-      return null;
-    } catch {
-      return null;
+      // Try just the last part
+      const lastPart = parts[parts.length - 1];
+      if (!attempts.includes(lastPart)) attempts.push(lastPart);
     }
+    // Also try individual words that look like place names (3+ chars)
+    const words = query.split(/[\s,]+/).filter(w => w.length >= 3);
+    const lastWord = words[words.length - 1];
+    if (lastWord && !attempts.includes(lastWord)) attempts.push(lastWord);
+
+    for (const attempt of attempts) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(attempt)}&format=json&limit=1`);
+        const data = await res.json();
+        if (data?.[0]) {
+          return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+        }
+      } catch {
+        continue;
+      }
+    }
+    return null;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -115,6 +134,8 @@ export default function FarmRegister() {
       if (coords) {
         lat = coords.lat;
         lng = coords.lon;
+      } else {
+        toast.warning('Could not detect GPS coordinates from the location name. Weather data may not be available for this farm.');
       }
     }
 
