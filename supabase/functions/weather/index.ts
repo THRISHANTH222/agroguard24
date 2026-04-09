@@ -1,9 +1,27 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+// In-memory rate limiter: 30 requests per minute per user
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 60_000;
+
+function checkRateLimit(userId: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(userId);
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT) return false;
+  entry.count++;
+  return true;
+}
 
 type WeatherResponse = {
   current: {
@@ -37,6 +55,37 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Auth check
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const userId = claimsData.claims.sub as string;
+
+    // Rate limit check
+    if (!checkRateLimit(userId)) {
+      return new Response(JSON.stringify({ error: "Too many requests. Please wait a minute." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const body = await req.json();
     const latitude = Number(body?.latitude);
     const longitude = Number(body?.longitude);
@@ -121,19 +170,16 @@ serve(async (req) => {
 
     const alerts: WeatherResponse["alerts"] = [];
 
-    // 🔥 Heatwave alerts
     if (current.temp > 40) {
       alerts.push({ type: "heat", severity: "high", message: "🔥 Heatwave Alert — Extreme heat risk, crops under severe stress. Increase irrigation immediately." });
     } else if (current.temp > 35) {
       alerts.push({ type: "heat", severity: "medium", message: "🌡️ High Temperature — Consider increasing irrigation frequency to prevent wilting." });
     }
 
-    // ❄️ Frost alerts
     if (current.temp < 5) {
       alerts.push({ type: "frost", severity: "high", message: "❄️ Frost Risk — Protect sensitive crops with covers or mulching." });
     }
 
-    // 🌧️ Rainfall alerts
     const maxRain = Math.max(...forecast.map((f) => f.rain), 0);
     if (maxRain > 80) {
       alerts.push({ type: "rain", severity: "high", message: "🌧️ Heavy Rain Warning — Waterlogging risk, ensure proper field drainage." });
@@ -141,12 +187,10 @@ serve(async (req) => {
       alerts.push({ type: "rain", severity: "medium", message: "🌦️ Moderate Rain Expected — Adjust irrigation schedules accordingly." });
     }
 
-    // 🏜️ Drought risk
     if (current.humidity < 30 && maxRain < 20) {
       alerts.push({ type: "drought", severity: "medium", message: "🏜️ Drought Risk — Low humidity with minimal rain expected. Conserve water." });
     }
 
-    // 🌪️ Storm / wind alerts
     if (current.windSpeed > 60) {
       alerts.push({ type: "wind", severity: "high", message: "🌪️ Storm Alert — Dangerous winds expected. Secure equipment and protect crops." });
     } else if (current.windSpeed > 50) {
