@@ -79,9 +79,12 @@ export default function FarmImageUpload({ farmId, farmDetails }: Props) {
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: urlData } = supabase.storage.from('farm-images').getPublicUrl(fileName);
-      const imageUrl = urlData.publicUrl;
+      // Get signed URL (bucket is private)
+      const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+        .from('farm-images')
+        .createSignedUrl(fileName, 60 * 60 * 24 * 365); // 1 year expiry for storage in DB
+      if (signedUrlError || !signedUrlData?.signedUrl) throw signedUrlError || new Error('Failed to get signed URL');
+      const imageUrl = signedUrlData.signedUrl;
 
       // Create database record
       const { data: imageRecord, error: dbError } = await supabase
