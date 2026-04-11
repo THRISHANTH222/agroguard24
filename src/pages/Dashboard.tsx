@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Droplets, Leaf, Shield, TrendingUp, Activity, AlertTriangle, Loader2, ChevronDown, MapPin } from 'lucide-react';
 import MetricCard from '@/components/dashboard/MetricCard';
 import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
-import WeatherWidget from '@/components/dashboard/WeatherWidget';
+import WeatherWidget, { type WeatherData } from '@/components/dashboard/WeatherWidget';
 import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
@@ -27,7 +27,8 @@ export default function Dashboard() {
   const [selectedFarm, setSelectedFarm] = useState<FarmRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [completedAlerts, setCompletedAlerts] = useState<Set<string>>(new Set());
-  const { nutrients } = mockSensorData;
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  const handleWeatherLoaded = useCallback((data: WeatherData) => setWeatherData(data), []);
 
   useEffect(() => {
     if (!user) return;
@@ -47,6 +48,7 @@ export default function Dashboard() {
   if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   if (!selectedFarm) return null;
 
+  const { nutrients } = mockSensorData;
   const nutrientItems = [
     { label: t('nitrogen'), value: nutrients.nitrogen, color: 'bg-primary' },
     { label: t('phosphorus'), value: nutrients.phosphorus, color: 'bg-info' },
@@ -95,11 +97,11 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          <DynamicSensorCharts soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} location={selectedFarm.location} latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} />
+          <DynamicSensorCharts soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} location={selectedFarm.location} latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} weatherData={weatherData} />
           <CropSuggestion farmDetails={{ soil_type: selectedFarm.soil_type, location: selectedFarm.location, current_crop: selectedFarm.current_crop, farm_size: selectedFarm.farm_size }} />
         </div>
         <div className="space-y-5">
-          <WeatherWidget latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} />
+          <WeatherWidget latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} onWeatherLoaded={handleWeatherLoaded} />
           <WaterEfficiencyReview irrigationMethod={selectedFarm.irrigation_method || 'flood'} soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} farmSize={selectedFarm.farm_size} />
           <FertilizerTracker farmId={selectedFarm.id} />
           <FarmImageUpload farmId={selectedFarm.id} farmDetails={{ name: selectedFarm.name, soil_type: selectedFarm.soil_type, current_crop: selectedFarm.current_crop }} />
