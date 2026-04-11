@@ -8,6 +8,7 @@ import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
+import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import { mockSensorData } from '@/data/mockData';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { supabase } from '@/integrations/supabase/client';
@@ -98,6 +99,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
           <DynamicSensorCharts soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} location={selectedFarm.location} latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} weatherData={weatherData} />
+          <SatelliteSoilMoisture latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} farmName={selectedFarm.name} soilType={selectedFarm.soil_type} />
           <CropSuggestion farmDetails={{ soil_type: selectedFarm.soil_type, location: selectedFarm.location, current_crop: selectedFarm.current_crop, farm_size: selectedFarm.farm_size }} />
         </div>
         <div className="space-y-5">
