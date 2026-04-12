@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Satellite, Loader2, Layers, Info } from 'lucide-react';
+import { Satellite, Loader2, Layers, Info, Eye } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 
 interface Props {
   latitude: number | null;
@@ -11,7 +12,6 @@ interface Props {
   soilType: string;
 }
 
-// NASA GIBS WMTS tile layers for SMAP soil moisture
 const GIBS_BASE = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
 
 function getDateStr(daysAgo: number = 1) {
@@ -37,7 +37,6 @@ const SMAP_LAYERS = [
   },
 ];
 
-// Color scale for soil moisture legend
 const MOISTURE_SCALE = [
   { color: '#8B4513', label: 'Very Dry', range: '0-10%' },
   { color: '#D2691E', label: 'Dry', range: '10-20%' },
@@ -47,13 +46,37 @@ const MOISTURE_SCALE = [
   { color: '#00008B', label: 'Very Wet', range: '50%+' },
 ];
 
+type BaseMapStyle = 'satellite' | 'light' | 'dark';
+
+const BASE_MAPS: Record<BaseMapStyle, { url: string; attribution: string; label: string }> = {
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri',
+    label: '🛰 Satellite',
+  },
+  light: {
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    attribution: '© CartoDB',
+    label: '🗺 Light',
+  },
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attribution: '© CartoDB',
+    label: '🌙 Dark',
+  },
+};
+
 export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const smapLayerRef = useRef<L.TileLayer | null>(null);
+  const baseLayerRef = useRef<L.TileLayer | null>(null);
+  const labelsLayerRef = useRef<L.TileLayer | null>(null);
   const [activeLayer, setActiveLayer] = useState(0);
   const [loading, setLoading] = useState(true);
   const [showLegend, setShowLegend] = useState(true);
+  const [opacity, setOpacity] = useState(85);
+  const [baseMap, setBaseMap] = useState<BaseMapStyle>('dark');
 
   const lat = latitude ?? 20.5;
   const lng = longitude ?? 78.9;
@@ -68,21 +91,9 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       attributionControl: true,
     });
 
-    // Base satellite imagery from ESRI
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: '© Esri',
-      maxZoom: 18,
-    }).addTo(map);
-
-    // Add labels overlay
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 18,
-      opacity: 0.7,
-    }).addTo(map);
-
+    applyBaseLayer(map, 'dark');
     leafletMap.current = map;
 
-    // Add farm marker
     const farmIcon = L.divIcon({
       className: 'custom-farm-marker',
       html: `<div style="
@@ -106,9 +117,7 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       .addTo(map)
       .bindPopup(`<b>${farmName}</b><br/>Soil: ${soilType}<br/>📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
 
-    // Add SMAP layer
-    addSmapLayer(map, 0);
-
+    addSmapLayer(map, 0, 85);
     setLoading(false);
 
     return () => {
@@ -117,20 +126,38 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
     };
   }, [lat, lng]);
 
-  const addSmapLayer = (map: L.Map, layerIndex: number) => {
-    if (smapLayerRef.current) {
-      map.removeLayer(smapLayerRef.current);
+  const applyBaseLayer = (map: L.Map, style: BaseMapStyle) => {
+    if (baseLayerRef.current) map.removeLayer(baseLayerRef.current);
+    if (labelsLayerRef.current) map.removeLayer(labelsLayerRef.current);
+
+    const config = BASE_MAPS[style];
+    baseLayerRef.current = L.tileLayer(config.url, {
+      attribution: config.attribution,
+      maxZoom: 18,
+    }).addTo(map);
+
+    if (style === 'satellite') {
+      labelsLayerRef.current = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 18, opacity: 0.7 }
+      ).addTo(map);
     }
 
+    if (smapLayerRef.current) smapLayerRef.current.bringToFront();
+  };
+
+  const addSmapLayer = (map: L.Map, layerIndex: number, opacityVal: number) => {
+    if (smapLayerRef.current) map.removeLayer(smapLayerRef.current);
+
     const smapConfig = SMAP_LAYERS[layerIndex];
-    const dateStr = getDateStr(2); // SMAP data is usually 1-2 days behind
+    const dateStr = getDateStr(2);
 
     const smapLayer = L.tileLayer(
       `${GIBS_BASE}/${smapConfig.layer}/default/${dateStr}/${smapConfig.tilematrixset}/{z}/{y}/{x}.png`,
       {
         maxZoom: 6,
         minZoom: 1,
-        opacity: 0.6,
+        opacity: opacityVal / 100,
         attribution: '© NASA SMAP',
         errorTileUrl: '',
       }
@@ -142,8 +169,23 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
 
   const switchLayer = (index: number) => {
     setActiveLayer(index);
+    if (leafletMap.current) addSmapLayer(leafletMap.current, index, opacity);
+  };
+
+  const handleOpacityChange = (val: number[]) => {
+    const v = val[0];
+    setOpacity(v);
+    if (smapLayerRef.current) smapLayerRef.current.setOpacity(v / 100);
+  };
+
+  const handleBaseMapChange = (style: BaseMapStyle) => {
+    setBaseMap(style);
     if (leafletMap.current) {
-      addSmapLayer(leafletMap.current, index);
+      applyBaseLayer(leafletMap.current, style);
+      if (smapLayerRef.current) {
+        smapLayerRef.current.remove();
+        addSmapLayer(leafletMap.current, activeLayer, opacity);
+      }
     }
   };
 
@@ -173,7 +215,7 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
         </p>
 
         {/* Layer toggle */}
-        <div className="flex gap-1 mb-3">
+        <div className="flex gap-1 mb-2">
           {SMAP_LAYERS.map((layer, i) => (
             <button
               key={layer.id}
@@ -189,6 +231,37 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
             </button>
           ))}
         </div>
+
+        {/* Base map + opacity controls */}
+        <div className="flex items-center gap-3 mb-2 flex-wrap">
+          <div className="flex gap-1">
+            {(Object.keys(BASE_MAPS) as BaseMapStyle[]).map((style) => (
+              <button
+                key={style}
+                onClick={() => handleBaseMapChange(style)}
+                className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
+                  baseMap === style
+                    ? 'bg-foreground text-background'
+                    : 'bg-muted text-muted-foreground hover:bg-accent'
+                }`}
+              >
+                {BASE_MAPS[style].label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 flex-1 min-w-[120px] max-w-[160px]">
+            <Eye className="w-3 h-3 text-muted-foreground shrink-0" />
+            <Slider
+              value={[opacity]}
+              onValueChange={handleOpacityChange}
+              min={20}
+              max={100}
+              step={5}
+              className="flex-1"
+            />
+            <span className="text-[10px] text-muted-foreground w-7 text-right">{opacity}%</span>
+          </div>
+        </div>
       </div>
 
       {/* Map container */}
@@ -198,7 +271,7 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         )}
-        <div ref={mapRef} className="h-[320px] w-full" style={{ zIndex: 0 }} />
+        <div ref={mapRef} className="h-[350px] w-full" style={{ zIndex: 0 }} />
 
         {/* Legend overlay */}
         {showLegend && (
@@ -211,7 +284,9 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
                     className="w-3 h-2 rounded-sm"
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-[9px] text-muted-foreground">{item.label}</span>
+                  <span className="text-[9px] text-muted-foreground">
+                    {item.label} ({item.range})
+                  </span>
                 </div>
               ))}
             </div>
