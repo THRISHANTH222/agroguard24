@@ -294,7 +294,11 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
     }
 
     if (moistureLayerRef.current) {
-      moistureLayerRef.current.eachLayer((l) => l.bringToFront());
+      moistureLayerRef.current.eachLayer((l) => {
+        if ('bringToFront' in l && typeof (l as any).bringToFront === 'function') {
+          (l as any).bringToFront();
+        }
+      });
     }
   };
 
