@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Satellite, Loader2, Layers, Info, Eye } from 'lucide-react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Satellite, Loader2, Layers, Info, Eye, RefreshCw } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Button } from '@/components/ui/button';
@@ -12,52 +12,19 @@ interface Props {
   soilType: string;
 }
 
-const GIBS_BASE = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
-
-function getDateStr(daysAgo: number = 1) {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().split('T')[0];
-}
-
-const SMAP_LAYERS = [
-  {
-    id: 'surface',
-    label: 'Surface Moisture (SMAP)',
-    layer: 'SMAP_L4_Analyzed_Surface_Soil_Moisture',
-    tilematrixset: 'GoogleMapsCompatible_Level6',
-    description: '0-5cm depth · NASA SMAP L4 satellite',
-  },
-  {
-    id: 'rootzone',
-    label: 'Root Zone Moisture (SMAP)',
-    layer: 'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture',
-    tilematrixset: 'GoogleMapsCompatible_Level6',
-    description: '0-100cm depth · NASA SMAP L4 satellite',
-  },
-];
-
-const MOISTURE_SCALE = [
-  { color: '#8B4513', label: 'Very Dry', range: '0-10%' },
-  { color: '#D2691E', label: 'Dry', range: '10-20%' },
-  { color: '#DAA520', label: 'Moderate', range: '20-30%' },
-  { color: '#228B22', label: 'Moist', range: '30-40%' },
-  { color: '#006400', label: 'Wet', range: '40-50%' },
-  { color: '#00008B', label: 'Very Wet', range: '50%+' },
-];
-
 type BaseMapStyle = 'satellite' | 'light' | 'dark';
+type DepthLayer = 'surface' | 'shallow' | 'deep';
 
 const BASE_MAPS: Record<BaseMapStyle, { url: string; attribution: string; label: string }> = {
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: '© Esri',
-    label: '🛰 Satellite',
+    label: '🛰️ Satellite',
   },
   light: {
     url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     attribution: '© CartoDB',
-    label: '🗺 Light',
+    label: '🗺️ Light',
   },
   dark: {
     url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
@@ -66,65 +33,248 @@ const BASE_MAPS: Record<BaseMapStyle, { url: string; attribution: string; label:
   },
 };
 
+const DEPTH_LAYERS: { id: DepthLayer; label: string; param: string; description: string }[] = [
+  { id: 'surface', label: 'Surface', param: 'soil_moisture_0_to_1cm', description: '0-1cm depth' },
+  { id: 'shallow', label: 'Shallow', param: 'soil_moisture_1_to_3cm', description: '1-3cm depth' },
+  { id: 'deep', label: 'Root Zone', param: 'soil_moisture_27_to_81cm', description: '27-81cm depth' },
+];
+
+interface MoisturePoint {
+  lat: number;
+  lng: number;
+  value: number;
+}
+
+function getMoistureColor(value: number): string {
+  // value is volumetric water content in m³/m³ (0 to ~0.6)
+  if (value < 0.05) return '#8B4513';   // Very Dry - brown
+  if (value < 0.10) return '#CD853F';   // Dry - peru
+  if (value < 0.18) return '#DAA520';   // Moderate dry - goldenrod
+  if (value < 0.25) return '#9ACD32';   // Slightly moist - yellow-green
+  if (value < 0.32) return '#228B22';   // Moist - forest green
+  if (value < 0.40) return '#006400';   // Wet - dark green
+  if (value < 0.48) return '#1E90FF';   // Very wet - dodger blue
+  return '#00008B';                      // Saturated - dark blue
+}
+
+function getMoistureLabel(value: number): string {
+  if (value < 0.05) return 'Very Dry';
+  if (value < 0.10) return 'Dry';
+  if (value < 0.18) return 'Moderate';
+  if (value < 0.25) return 'Slightly Moist';
+  if (value < 0.32) return 'Moist';
+  if (value < 0.40) return 'Wet';
+  if (value < 0.48) return 'Very Wet';
+  return 'Saturated';
+}
+
+const MOISTURE_SCALE = [
+  { color: '#8B4513', label: 'Very Dry', range: '<5%' },
+  { color: '#CD853F', label: 'Dry', range: '5-10%' },
+  { color: '#DAA520', label: 'Moderate', range: '10-18%' },
+  { color: '#9ACD32', label: 'Slightly Moist', range: '18-25%' },
+  { color: '#228B22', label: 'Moist', range: '25-32%' },
+  { color: '#006400', label: 'Wet', range: '32-40%' },
+  { color: '#1E90FF', label: 'Very Wet', range: '40-48%' },
+  { color: '#00008B', label: 'Saturated', range: '>48%' },
+];
+
+// Generate a grid of points around the farm for sampling
+function generateSampleGrid(lat: number, lng: number, gridSize: number = 5, spacing: number = 0.15): { lat: number; lng: number }[] {
+  const points: { lat: number; lng: number }[] = [];
+  const halfGrid = Math.floor(gridSize / 2);
+  for (let i = -halfGrid; i <= halfGrid; i++) {
+    for (let j = -halfGrid; j <= halfGrid; j++) {
+      points.push({
+        lat: lat + i * spacing,
+        lng: lng + j * spacing,
+      });
+    }
+  }
+  return points;
+}
+
+async function fetchMoistureData(
+  points: { lat: number; lng: number }[],
+  depthParam: string
+): Promise<MoisturePoint[]> {
+  const results: MoisturePoint[] = [];
+
+  // Batch into groups of 5 to avoid overwhelming the API
+  const batches: { lat: number; lng: number }[][] = [];
+  for (let i = 0; i < points.length; i += 5) {
+    batches.push(points.slice(i, i + 5));
+  }
+
+  for (const batch of batches) {
+    const promises = batch.map(async (pt) => {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${pt.lat.toFixed(4)}&longitude=${pt.lng.toFixed(4)}&hourly=${depthParam}&timezone=auto&forecast_days=1`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const values: number[] = data?.hourly?.[depthParam] ?? [];
+        // Get the latest non-null value
+        const latest = values.filter((v: number | null) => v !== null).pop();
+        if (latest == null) return null;
+        return { lat: pt.lat, lng: pt.lng, value: latest } as MoisturePoint;
+      } catch {
+        return null;
+      }
+    });
+
+    const batchResults = await Promise.all(promises);
+    results.push(...batchResults.filter((r): r is MoisturePoint => r !== null));
+
+    // Small delay between batches
+    if (batches.indexOf(batch) < batches.length - 1) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
+  }
+
+  return results;
+}
+
 export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<L.Map | null>(null);
-  const smapLayerRef = useRef<L.TileLayer | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const labelsLayerRef = useRef<L.TileLayer | null>(null);
-  const [activeLayer, setActiveLayer] = useState(0);
+  const moistureLayerRef = useRef<L.LayerGroup | null>(null);
+
+  const [activeDepth, setActiveDepth] = useState<DepthLayer>('surface');
   const [loading, setLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(false);
   const [showLegend, setShowLegend] = useState(true);
-  const [opacity, setOpacity] = useState(85);
+  const [opacity, setOpacity] = useState(75);
   const [baseMap, setBaseMap] = useState<BaseMapStyle>('dark');
+  const [moistureData, setMoistureData] = useState<Record<DepthLayer, MoisturePoint[]>>({
+    surface: [],
+    shallow: [],
+    deep: [],
+  });
+  const [farmMoisture, setFarmMoisture] = useState<number | null>(null);
 
   const lat = latitude ?? 20.5;
   const lng = longitude ?? 78.9;
 
+  // Fetch moisture data
+  const loadMoistureData = useCallback(async (depth: DepthLayer) => {
+    if (moistureData[depth].length > 0) {
+      // Already cached
+      const farmPt = moistureData[depth].find(
+        (p) => Math.abs(p.lat - lat) < 0.01 && Math.abs(p.lng - lng) < 0.01
+      );
+      setFarmMoisture(farmPt?.value ?? null);
+      return;
+    }
+
+    setDataLoading(true);
+    try {
+      const samplePoints = generateSampleGrid(lat, lng, 5, 0.15);
+      const depthConfig = DEPTH_LAYERS.find((d) => d.id === depth)!;
+      const data = await fetchMoistureData(samplePoints, depthConfig.param);
+
+      setMoistureData((prev) => ({ ...prev, [depth]: data }));
+
+      const farmPt = data.find(
+        (p) => Math.abs(p.lat - lat) < 0.01 && Math.abs(p.lng - lng) < 0.01
+      );
+      setFarmMoisture(farmPt?.value ?? null);
+    } catch (err) {
+      console.error('Failed to fetch moisture data:', err);
+    } finally {
+      setDataLoading(false);
+    }
+  }, [lat, lng, moistureData]);
+
+  // Init map
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;
 
     const map = L.map(mapRef.current, {
       center: [lat, lng],
-      zoom: 7,
+      zoom: 8,
       zoomControl: true,
       attributionControl: true,
     });
 
     applyBaseLayer(map, 'dark');
+    moistureLayerRef.current = L.layerGroup().addTo(map);
     leafletMap.current = map;
 
+    // Farm marker
     const farmIcon = L.divIcon({
       className: 'custom-farm-marker',
       html: `<div style="
         background: hsl(142, 50%, 32%);
         color: white;
         border-radius: 50%;
-        width: 32px;
-        height: 32px;
+        width: 36px;
+        height: 36px;
         display: flex;
         align-items: center;
         justify-content: center;
         border: 3px solid white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        font-size: 14px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        font-size: 16px;
+        z-index: 1000;
       ">🌾</div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
     });
 
-    L.marker([lat, lng], { icon: farmIcon })
+    L.marker([lat, lng], { icon: farmIcon, zIndexOffset: 1000 })
       .addTo(map)
       .bindPopup(`<b>${farmName}</b><br/>Soil: ${soilType}<br/>📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
 
-    addSmapLayer(map, 0, 85);
     setLoading(false);
+    loadMoistureData('surface');
 
     return () => {
       map.remove();
       leafletMap.current = null;
     };
   }, [lat, lng]);
+
+  // Render moisture overlay when data changes
+  useEffect(() => {
+    if (!leafletMap.current || !moistureLayerRef.current) return;
+    const data = moistureData[activeDepth];
+    renderMoistureOverlay(data, opacity);
+  }, [moistureData, activeDepth, opacity]);
+
+  const renderMoistureOverlay = (data: MoisturePoint[], opacityVal: number) => {
+    if (!moistureLayerRef.current) return;
+    moistureLayerRef.current.clearLayers();
+
+    data.forEach((pt) => {
+      const color = getMoistureColor(pt.value);
+      const label = getMoistureLabel(pt.value);
+      const pct = (pt.value * 100).toFixed(1);
+
+      const rect = L.rectangle(
+        [
+          [pt.lat - 0.07, pt.lng - 0.07],
+          [pt.lat + 0.07, pt.lng + 0.07],
+        ],
+        {
+          color: 'transparent',
+          fillColor: color,
+          fillOpacity: opacityVal / 100,
+          weight: 0,
+        }
+      ).bindPopup(
+        `<div style="font-family: system-ui; font-size: 13px;">
+          <b>${label}</b><br/>
+          Moisture: <b>${pct}%</b> (${pt.value.toFixed(3)} m³/m³)<br/>
+          <span style="color: #888;">📍 ${pt.lat.toFixed(2)}, ${pt.lng.toFixed(2)}</span>
+        </div>`
+      );
+
+      moistureLayerRef.current!.addLayer(rect);
+    });
+  };
 
   const applyBaseLayer = (map: L.Map, style: BaseMapStyle) => {
     if (baseLayerRef.current) map.removeLayer(baseLayerRef.current);
@@ -143,55 +293,41 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       ).addTo(map);
     }
 
-    if (smapLayerRef.current) smapLayerRef.current.bringToFront();
+    if (moistureLayerRef.current) {
+      moistureLayerRef.current.eachLayer((l) => {
+        if ('bringToFront' in l && typeof (l as any).bringToFront === 'function') {
+          (l as any).bringToFront();
+        }
+      });
+    }
   };
 
-  const addSmapLayer = (map: L.Map, layerIndex: number, opacityVal: number) => {
-    if (smapLayerRef.current) map.removeLayer(smapLayerRef.current);
-
-    const smapConfig = SMAP_LAYERS[layerIndex];
-    const dateStr = getDateStr(2);
-
-    const smapLayer = L.tileLayer(
-      `${GIBS_BASE}/${smapConfig.layer}/default/${dateStr}/${smapConfig.tilematrixset}/{z}/{y}/{x}.png`,
-      {
-        maxZoom: 6,
-        minZoom: 1,
-        opacity: opacityVal / 100,
-        attribution: '© NASA SMAP',
-        errorTileUrl: '',
-      }
-    );
-
-    smapLayer.addTo(map);
-    smapLayerRef.current = smapLayer;
-  };
-
-  const switchLayer = (index: number) => {
-    setActiveLayer(index);
-    if (leafletMap.current) addSmapLayer(leafletMap.current, index, opacity);
+  const switchDepth = (depth: DepthLayer) => {
+    setActiveDepth(depth);
+    loadMoistureData(depth);
   };
 
   const handleOpacityChange = (val: number[]) => {
-    const v = val[0];
-    setOpacity(v);
-    if (smapLayerRef.current) smapLayerRef.current.setOpacity(v / 100);
+    setOpacity(val[0]);
   };
 
   const handleBaseMapChange = (style: BaseMapStyle) => {
     setBaseMap(style);
     if (leafletMap.current) {
       applyBaseLayer(leafletMap.current, style);
-      if (smapLayerRef.current) {
-        smapLayerRef.current.remove();
-        addSmapLayer(leafletMap.current, activeLayer, opacity);
-      }
     }
   };
 
-  const centerOnFarm = () => {
-    leafletMap.current?.setView([lat, lng], 7, { animate: true });
+  const handleRefresh = () => {
+    setMoistureData({ surface: [], shallow: [], deep: [] });
+    loadMoistureData(activeDepth);
   };
+
+  const centerOnFarm = () => {
+    leafletMap.current?.setView([lat, lng], 8, { animate: true });
+  };
+
+  const depthConfig = DEPTH_LAYERS.find((d) => d.id === activeDepth)!;
 
   return (
     <div className="rounded-xl border border-border gradient-card shadow-card overflow-hidden">
@@ -202,6 +338,9 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
             <h3 className="font-display font-semibold text-foreground">Satellite Soil Moisture</h3>
           </div>
           <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={handleRefresh} disabled={dataLoading}>
+              <RefreshCw className={`w-4 h-4 ${dataLoading ? 'animate-spin' : ''}`} />
+            </Button>
             <Button variant="ghost" size="sm" onClick={() => setShowLegend(!showLegend)}>
               <Info className="w-4 h-4" />
             </Button>
@@ -210,24 +349,39 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
             </Button>
           </div>
         </div>
+
+        {/* Farm moisture reading */}
+        {farmMoisture !== null && (
+          <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-accent/40">
+            <div
+              className="w-3 h-3 rounded-full border border-border"
+              style={{ backgroundColor: getMoistureColor(farmMoisture) }}
+            />
+            <span className="text-xs font-medium text-foreground">
+              Your farm: <b>{(farmMoisture * 100).toFixed(1)}%</b> ({getMoistureLabel(farmMoisture)})
+            </span>
+            <span className="text-[10px] text-muted-foreground ml-auto">{depthConfig.description}</span>
+          </div>
+        )}
+
         <p className="text-xs text-muted-foreground mb-3">
-          NASA SMAP satellite · {SMAP_LAYERS[activeLayer].description}
+          Open-Meteo ERA5-Land reanalysis · {depthConfig.description}
         </p>
 
-        {/* Layer toggle */}
+        {/* Depth toggle */}
         <div className="flex gap-1 mb-2">
-          {SMAP_LAYERS.map((layer, i) => (
+          {DEPTH_LAYERS.map((layer) => (
             <button
               key={layer.id}
-              onClick={() => switchLayer(i)}
+              onClick={() => switchDepth(layer.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activeLayer === i
+                activeDepth === layer.id
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-accent/50 text-muted-foreground hover:bg-accent'
               }`}
             >
               <Layers className="w-3 h-3" />
-              {layer.id === 'surface' ? 'Surface' : 'Root Zone'}
+              {layer.label}
             </button>
           ))}
         </div>
@@ -266,22 +420,29 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
 
       {/* Map container */}
       <div className="relative">
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
-            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        {(loading || dataLoading) && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/60 z-10">
+            <div className="flex items-center gap-2 bg-background/90 rounded-lg px-3 py-2 shadow">
+              <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              <span className="text-xs text-muted-foreground">
+                {loading ? 'Loading map…' : 'Fetching moisture data…'}
+              </span>
+            </div>
           </div>
         )}
-        <div ref={mapRef} className="h-[350px] w-full" style={{ zIndex: 0 }} />
+        <div ref={mapRef} className="h-[380px] w-full" style={{ zIndex: 0 }} />
 
         {/* Legend overlay */}
         {showLegend && (
           <div className="absolute bottom-3 left-3 bg-background/90 backdrop-blur-sm rounded-lg border border-border p-2.5 z-[1000]">
-            <p className="text-[10px] font-semibold text-foreground mb-1.5">Soil Moisture</p>
+            <p className="text-[10px] font-semibold text-foreground mb-1.5">
+              Soil Moisture (volumetric)
+            </p>
             <div className="space-y-0.5">
               {MOISTURE_SCALE.map((item) => (
                 <div key={item.label} className="flex items-center gap-1.5">
                   <div
-                    className="w-3 h-2 rounded-sm"
+                    className="w-3 h-2.5 rounded-sm"
                     style={{ backgroundColor: item.color }}
                   />
                   <span className="text-[9px] text-muted-foreground">
@@ -296,7 +457,7 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
 
       {!latitude && (
         <div className="p-3 bg-muted/50 text-xs text-muted-foreground text-center">
-          Add GPS coordinates to your farm for accurate satellite coverage
+          Add GPS coordinates to your farm for accurate soil moisture data
         </div>
       )}
     </div>
