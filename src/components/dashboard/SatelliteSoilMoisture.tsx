@@ -293,7 +293,9 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       ).addTo(map);
     }
 
-    if (moistureLayerRef.current) moistureLayerRef.current.bringToFront();
+    if (moistureLayerRef.current) {
+      moistureLayerRef.current.eachLayer((l) => l.bringToFront());
+    }
   };
 
   const switchDepth = (depth: DepthLayer) => {
