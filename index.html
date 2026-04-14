@@ -26,16 +26,25 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script
-      src="https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js"
-      defer
-      async
-    ></script>
-    <vapi-widget
-      public-key="7a843285-4284-4cb5-bfe2-b178ad38d4c8"
-      assistant-id="d4b63337-99aa-46dc-a415-4690906073d8"
-      mode="voice"
-      position="bottom-right"
-    ></vapi-widget>
+    <script>
+      var vapiInstance = null;
+      (function (d, t) {
+        var g = document.createElement(t),
+          s = d.getElementsByTagName(t)[0];
+        g.src = "https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js";
+        g.defer = true;
+        g.async = true;
+        s.parentNode.insertBefore(g, s);
+        g.onload = function () {
+          vapiInstance = window.vapiSDK.run({
+            apiKey: "7a843285-4284-4cb5-bfe2-b178ad38d4c8",
+            assistant: "d4b63337-99aa-46dc-a415-4690906073d8",
+            config: {
+              position: "bottom-right",
+            },
+          });
+        };
+      })(document, "script");
+    </script>
   </body>
 </html>
