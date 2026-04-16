@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Thermometer, Droplets, Wind, Sun, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface WeatherData {
   current: {
@@ -53,6 +54,7 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usingMock, setUsingMock] = useState(false);
+  const { t, language } = useLanguage();
 
   const hasCoords = latitude !== null && latitude !== undefined && longitude !== null && longitude !== undefined;
 
@@ -63,7 +65,7 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
     try {
       console.log('Fetching weather for:', latitude, longitude);
       const { data, error: fnError } = await supabase.functions.invoke('weather', {
-        body: { latitude: Number(latitude), longitude: Number(longitude) },
+        body: { latitude: Number(latitude), longitude: Number(longitude), language },
       });
       console.log('Weather response:', data, 'Error:', fnError);
       if (fnError) throw new Error(fnError.message);
@@ -73,7 +75,7 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
       onWeatherLoaded?.(data);
       if (data.source === 'fallback') {
         setUsingMock(true);
-        setError(data.warning || 'Using demo data');
+        setError(data.warning || t('demoDataMsg'));
       } else {
         setUsingMock(false);
         setError(null);
@@ -84,7 +86,7 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
       setWeather(mock);
       onWeatherLoaded?.(mock);
       setUsingMock(true);
-      setError('Using demo data - could not reach weather service');
+      setError(t('demoDataMsg'));
     } finally {
       setLoading(false);
     }
@@ -99,12 +101,12 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
       onWeatherLoaded?.(mock);
       setUsingMock(true);
     }
-  }, [latitude, longitude]);
+  }, [latitude, longitude, language]);
 
   if (!weather && loading) {
     return (
       <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-        <h3 className="font-display font-semibold text-foreground mb-4">Weather Forecast</h3>
+        <h3 className="font-display font-semibold text-foreground mb-4">{t('weatherForecast')}</h3>
         <div className="flex items-center justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
       </div>
     );
@@ -113,8 +115,8 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
   if (!weather) {
     return (
       <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-        <h3 className="font-display font-semibold text-foreground mb-4">Weather Forecast</h3>
-        <p className="text-sm text-muted-foreground">Loading weather data...</p>
+        <h3 className="font-display font-semibold text-foreground mb-4">{t('weatherForecast')}</h3>
+        <p className="text-sm text-muted-foreground">{t('loading')}</p>
       </div>
     );
   }
@@ -124,7 +126,7 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
   return (
     <div className="rounded-xl border border-border gradient-card shadow-card p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-display font-semibold text-foreground">Weather Forecast</h3>
+        <h3 className="font-display font-semibold text-foreground">{t('weatherForecast')}</h3>
         <Button variant="ghost" size="sm" onClick={fetchWeather} disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </Button>
@@ -133,8 +135,8 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
         <div className="mb-3 p-2 rounded-lg bg-muted/50 text-xs text-muted-foreground flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5" />
           {hasCoords 
-            ? `Using demo data - Weather API key activating... (${latitude?.toFixed(2)}, ${longitude?.toFixed(2)})`
-            : 'Add GPS location to your farm for real weather data'}
+            ? `${t('demoDataMsg')} (${latitude?.toFixed(2)}, ${longitude?.toFixed(2)})`
+            : t('addGpsForWeather')}
         </div>
       )}
       {alerts.length > 0 && (
@@ -154,8 +156,8 @@ export default function WeatherWidget({ latitude, longitude, onWeatherLoaded }: 
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className="flex items-center gap-1.5 text-muted-foreground"><Droplets className="w-3.5 h-3.5 text-info" /> {current.humidity}%</div>
           <div className="flex items-center gap-1.5 text-muted-foreground"><Wind className="w-3.5 h-3.5 text-muted-foreground" /> {current.windSpeed} km/h</div>
-          <div className="flex items-center gap-1.5 text-muted-foreground"><Sun className="w-3.5 h-3.5 text-warning" /> UV Index</div>
-          <div className="flex items-center gap-1.5 text-muted-foreground"><Thermometer className="w-3.5 h-3.5 text-destructive" /> Feels {current.feelsLike}°</div>
+          <div className="flex items-center gap-1.5 text-muted-foreground"><Sun className="w-3.5 h-3.5 text-warning" /> {t('uvIndex')}</div>
+          <div className="flex items-center gap-1.5 text-muted-foreground"><Thermometer className="w-3.5 h-3.5 text-destructive" /> {t('feelsLike')} {current.feelsLike}°</div>
         </div>
       </div>
       <div className="flex gap-2">
