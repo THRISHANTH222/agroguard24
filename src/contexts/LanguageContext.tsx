@@ -71,7 +71,10 @@ export type TranslationKey =
   // Market intel
   | 'marketIntelligence' | 'cropsAvailable' | 'yourSoilType' | 'soil'
   | 'cropsSuitableFor' | 'groupedBySoilType' | 'registerFarmForCrops'
-  | 'yield' | 'profit' | 'weatherForecast' | 'acres';
+  | 'yield' | 'profit' | 'weatherForecast' | 'acres'
+  // Weather & crop suggestions widget
+  | 'aiCropSuggestions' | 'basedOnConditions' | 'noRecommendationsAvailable'
+  | 'uvIndex' | 'feelsLike' | 'demoDataMsg' | 'addGpsForWeather' | 'daysUnit';
 
 type Translations = Record<Language, Record<TranslationKey, string>>;
 
@@ -135,6 +138,8 @@ const translations: Translations = {
     yield: 'Yield', profit: 'Profit', weatherForecast: 'Weather Forecast', acres: 'acres',
     irrigationMethod: 'Irrigation Method', irrigFlood: 'Flood Irrigation', irrigDrip: 'Drip Irrigation', irrigSprinkler: 'Sprinkler', irrigFurrow: 'Furrow Irrigation', irrigRainfed: 'Rainfed (No Irrigation)', irrigCenterPivot: 'Center Pivot',
     waterEfficiencyReview: 'Water Efficiency Review', efficiencyScore: 'Efficiency Score', waterWastage: 'Estimated Water Wastage', recommendation: 'Recommendation',
+    aiCropSuggestions: 'AI Crop Suggestions', basedOnConditions: 'Based on your weather conditions and farm profile', noRecommendationsAvailable: 'No recommendations available.',
+    uvIndex: 'UV Index', feelsLike: 'Feels', demoDataMsg: 'Using demo data', addGpsForWeather: 'Add GPS location to your farm for real weather data', daysUnit: 'days',
   },
   hi: {
     welcome: 'एग्रोगार्ड में आपका स्वागत है', selectLanguage: 'अपनी पसंदीदा भाषा चुनें', continue: 'जारी रखें',
@@ -195,6 +200,8 @@ const translations: Translations = {
     yield: 'उपज', profit: 'लाभ', weatherForecast: 'मौसम पूर्वानुमान', acres: 'एकड़',
     irrigationMethod: 'सिंचाई विधि', irrigFlood: 'बाढ़ सिंचाई', irrigDrip: 'ड्रिप सिंचाई', irrigSprinkler: 'स्प्रिंकलर', irrigFurrow: 'नाली सिंचाई', irrigRainfed: 'वर्षा आधारित (बिना सिंचाई)', irrigCenterPivot: 'सेंटर पिवट',
     waterEfficiencyReview: 'जल दक्षता समीक्षा', efficiencyScore: 'दक्षता स्कोर', waterWastage: 'अनुमानित जल बर्बादी', recommendation: 'सिफारिश',
+    aiCropSuggestions: 'AI फसल सुझाव', basedOnConditions: 'आपके मौसम और खेत प्रोफ़ाइल के आधार पर', noRecommendationsAvailable: 'कोई सिफारिश उपलब्ध नहीं।',
+    uvIndex: 'UV सूचकांक', feelsLike: 'महसूस', demoDataMsg: 'डेमो डेटा का उपयोग', addGpsForWeather: 'वास्तविक मौसम डेटा के लिए अपने खेत में GPS स्थान जोड़ें', daysUnit: 'दिन',
   },
   te: {
     welcome: 'అగ్రోగార్డ్‌కు స్వాగతం', selectLanguage: 'మీ ఇష్టమైన భాషను ఎంచుకోండి', continue: 'కొనసాగించు',
