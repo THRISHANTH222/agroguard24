@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Sprout, Loader2, RefreshCw, Droplets, TrendingUp, Clock, Shield } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Crop {
   name: string;
@@ -31,6 +32,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
   const [crops, setCrops] = useState<Crop[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t, language } = useLanguage();
 
   const fetchRecommendations = async () => {
     setLoading(true);
@@ -43,6 +45,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
           location: farmDetails.location,
           currentCrop: farmDetails.current_crop,
           farmSize: farmDetails.farm_size,
+          language,
         },
       });
 
@@ -60,7 +63,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
 
   useEffect(() => {
     fetchRecommendations();
-  }, [farmDetails.soil_type, farmDetails.location]);
+  }, [farmDetails.soil_type, farmDetails.location, language]);
 
   const waterColors: Record<string, string> = {
     Low: 'text-success',
@@ -79,7 +82,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Sprout className="w-5 h-5 text-primary" />
-          <h3 className="font-display font-semibold text-foreground">AI Crop Suggestions</h3>
+          <h3 className="font-display font-semibold text-foreground">{t('aiCropSuggestions')}</h3>
         </div>
         <Button variant="ghost" size="sm" onClick={fetchRecommendations} disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -88,7 +91,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
 
       {weatherData?.alerts && weatherData.alerts.length > 0 && (
         <p className="text-xs text-muted-foreground mb-3">
-          Based on your weather conditions and farm profile
+          {t('basedOnConditions')}
         </p>
       )}
 
@@ -99,7 +102,7 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
       ) : error ? (
         <div className="text-sm text-destructive text-center py-4">{error}</div>
       ) : crops.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-4">No recommendations available.</p>
+        <p className="text-sm text-muted-foreground text-center py-4">{t('noRecommendationsAvailable')}</p>
       ) : (
         <div className="space-y-3">
           {crops.slice(0, 4).map((crop, i) => (
@@ -113,23 +116,23 @@ export default function CropSuggestion({ farmDetails, weatherData }: Props) {
               <div className="grid grid-cols-2 gap-2 text-xs mb-2">
                 <div className="flex items-center gap-1">
                   <Droplets className={`w-3 h-3 ${waterColors[crop.waterNeed]}`} />
-                  <span className="text-muted-foreground">Water: {crop.waterNeed}</span>
+                  <span className="text-muted-foreground">{t('water')}: {crop.waterNeed}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <TrendingUp className={`w-3 h-3 ${demandColors[crop.marketDemand]}`} />
-                  <span className="text-muted-foreground">Demand: {crop.marketDemand}</span>
+                  <span className="text-muted-foreground">{t('demand')}: {crop.marketDemand}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Clock className="w-3 h-3 text-muted-foreground" />
-                  <span className="text-muted-foreground">{crop.growthDays} days</span>
+                  <span className="text-muted-foreground">{crop.growthDays} {t('daysUnit')}</span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Shield className="w-3 h-3 text-success" />
-                  <span className="text-muted-foreground">Resilience: {crop.climateResilience}%</span>
+                  <span className="text-muted-foreground">{t('resilience')}: {crop.climateResilience}%</span>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">{crop.reason}</p>
-              <p className="text-xs font-medium text-success mt-1">Est. Profit: {crop.profitEstimate}</p>
+              <p className="text-xs font-medium text-success mt-1">{t('estProfit')}: {crop.profitEstimate}</p>
             </div>
           ))}
         </div>

@@ -6,7 +6,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// In-memory rate limiter: 10 requests per minute per user
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60_000;
@@ -23,11 +22,15 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
+const LANG_NAMES: Record<string, string> = {
+  en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada",
+  mr: "Marathi", bn: "Bengali", gu: "Gujarati", pa: "Punjabi", ml: "Malayalam", or: "Odia",
+};
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Auth check
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -50,16 +53,20 @@ serve(async (req) => {
 
     const userId = user.id;
 
-    // Rate limit check
     if (!checkRateLimit(userId)) {
       return new Response(JSON.stringify({ error: "Too many requests. Please wait a minute." }), {
         status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const { soilType, location, currentCrop, farmSize } = await req.json();
+    const { soilType, location, currentCrop, farmSize, language } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+
+    const langName = LANG_NAMES[language] || "English";
+    const langInstruction = language && language !== "en"
+      ? `IMPORTANT: Respond with ALL text fields (name, reason, profitEstimate) in ${langName} language. Use the local script for ${langName}.`
+      : "";
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -72,7 +79,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an expert agricultural AI advisor specializing in climate-resilient crop recommendations for Indian farmers. Provide practical, data-driven recommendations.`
+            content: `You are an expert agricultural AI advisor specializing in climate-resilient crop recommendations for Indian farmers. Provide practical, data-driven recommendations. ${langInstruction}`
           },
           {
             role: "user",
