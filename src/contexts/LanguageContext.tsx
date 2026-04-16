@@ -262,6 +262,8 @@ const translations: Translations = {
     yield: 'దిగుబడి', profit: 'లాభం', weatherForecast: 'వాతావరణ సూచన', acres: 'ఎకరాలు',
     irrigationMethod: 'నీటిపారుదల పద్ధతి', irrigFlood: 'వరద నీటిపారుదల', irrigDrip: 'డ్రిప్ నీటిపారుదల', irrigSprinkler: 'స్ప్రింక్లర్', irrigFurrow: 'కాలువ నీటిపారుదల', irrigRainfed: 'వర్షాధారిత (నీటిపారుదల లేకుండా)', irrigCenterPivot: 'సెంటర్ పివట్',
     waterEfficiencyReview: 'నీటి సామర్థ్య సమీక్ష', efficiencyScore: 'సామర్థ్య స్కోర్', waterWastage: 'అంచనా నీటి వృథా', recommendation: 'సిఫార్సు',
+    aiCropSuggestions: 'AI పంట సూచనలు', basedOnConditions: 'మీ వాతావరణ పరిస్థితులు మరియు పొలం ప్రొఫైల్ ఆధారంగా', noRecommendationsAvailable: 'సిఫార్సులు అందుబాటులో లేవు.',
+    uvIndex: 'UV సూచిక', feelsLike: 'అనిపిస్తుంది', demoDataMsg: 'డెమో డేటా ఉపయోగిస్తోంది', addGpsForWeather: 'నిజమైన వాతావరణ డేటా కోసం మీ పొలానికి GPS స్థానం జోడించండి', daysUnit: 'రోజులు',
   },
   ta: {
     welcome: 'அக்ரோகார்டுக்கு வரவேற்கிறோம்', selectLanguage: 'உங்கள் விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்', continue: 'தொடரவும்',
@@ -322,6 +324,8 @@ const translations: Translations = {
     yield: 'விளைச்சல்', profit: 'லாபம்', weatherForecast: 'வானிலை முன்னறிவிப்பு', acres: 'ஏக்கர்',
     irrigationMethod: 'நீர்ப்பாசன முறை', irrigFlood: 'வெள்ள நீர்ப்பாசனம்', irrigDrip: 'சொட்டு நீர்ப்பாசனம்', irrigSprinkler: 'தெளிப்பான்', irrigFurrow: 'வாய்க்கால் நீர்ப்பாசனம்', irrigRainfed: 'மழை சார்ந்த (நீர்ப்பாசனம் இல்லை)', irrigCenterPivot: 'சென்டர் பிவட்',
     waterEfficiencyReview: 'நீர் திறன் மதிப்பாய்வு', efficiencyScore: 'திறன் மதிப்பெண்', waterWastage: 'மதிப்பிடப்பட்ட நீர் விரயம்', recommendation: 'பரிந்துரை',
+    aiCropSuggestions: 'AI பயிர் பரிந்துரைகள்', basedOnConditions: 'உங்கள் வானிலை நிலைமைகள் மற்றும் பண்ணை சுயவிவரத்தின் அடிப்படையில்', noRecommendationsAvailable: 'பரிந்துரைகள் இல்லை.',
+    uvIndex: 'UV குறியீடு', feelsLike: 'உணர்வு', demoDataMsg: 'டெமோ தரவு பயன்படுத்தப்படுகிறது', addGpsForWeather: 'உண்மையான வானிலை தரவுக்கு GPS இடம் சேர்க்கவும்', daysUnit: 'நாட்கள்',
   },
   kn: {
     welcome: 'ಅಗ್ರೋಗಾರ್ಡ್‌ಗೆ ಸ್ವಾಗತ', selectLanguage: 'ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', continue: 'ಮುಂದುವರಿಸಿ',
@@ -382,6 +386,8 @@ const translations: Translations = {
     yield: 'ಇಳುವರಿ', profit: 'ಲಾಭ', weatherForecast: 'ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ', acres: 'ಎಕರೆ',
     irrigationMethod: 'ನೀರಾವರಿ ವಿಧಾನ', irrigFlood: 'ಪ್ರವಾಹ ನೀರಾವರಿ', irrigDrip: 'ಹನಿ ನೀರಾವರಿ', irrigSprinkler: 'ಸ್ಪ್ರಿಂಕ್ಲರ್', irrigFurrow: 'ಕಾಲುವೆ ನೀರಾವರಿ', irrigRainfed: 'ಮಳೆಯಾಶ್ರಿತ (ನೀರಾವರಿ ಇಲ್ಲ)', irrigCenterPivot: 'ಸೆಂಟರ್ ಪಿವಟ್',
     waterEfficiencyReview: 'ನೀರಿನ ದಕ್ಷತೆ ವಿಮರ್ಶೆ', efficiencyScore: 'ದಕ್ಷತೆ ಸ್ಕೋರ್', waterWastage: 'ಅಂದಾಜು ನೀರಿನ ವ್ಯರ್ಥ', recommendation: 'ಶಿಫಾರಸು',
+    aiCropSuggestions: 'AI ಬೆಳೆ ಸಲಹೆಗಳು', basedOnConditions: 'ನಿಮ್ಮ ಹವಾಮಾನ ಪರಿಸ್ಥಿತಿಗಳು ಮತ್ತು ಕೃಷಿ ಪ್ರೊಫೈಲ್ ಆಧಾರದ ಮೇಲೆ', noRecommendationsAvailable: 'ಶಿಫಾರಸುಗಳು ಲಭ್ಯವಿಲ್ಲ.',
+    uvIndex: 'UV ಸೂಚ್ಯಂಕ', feelsLike: 'ಅನಿಸುತ್ತದೆ', demoDataMsg: 'ಡೆಮೊ ಡೇಟಾ ಬಳಸಲಾಗುತ್ತಿದೆ', addGpsForWeather: 'ನಿಜವಾದ ಹವಾಮಾನ ಡೇಟಾಗೆ GPS ಸ್ಥಳ ಸೇರಿಸಿ', daysUnit: 'ದಿನಗಳು',
   },
   mr: {
     welcome: 'अ‍ॅग्रोगार्डमध्ये आपले स्वागत', selectLanguage: 'आपली पसंतीची भाषा निवडा', continue: 'पुढे चला',
@@ -442,6 +448,8 @@ const translations: Translations = {
     yield: 'उत्पादन', profit: 'नफा', weatherForecast: 'हवामान अंदाज', acres: 'एकर',
     irrigationMethod: 'सिंचन पद्धत', irrigFlood: 'पूर सिंचन', irrigDrip: 'ठिबक सिंचन', irrigSprinkler: 'तुषार सिंचन', irrigFurrow: 'सरी सिंचन', irrigRainfed: 'पावसावर अवलंबून (सिंचन नाही)', irrigCenterPivot: 'सेंटर पिव्हट',
     waterEfficiencyReview: 'पाणी कार्यक्षमता पुनरावलोकन', efficiencyScore: 'कार्यक्षमता गुण', waterWastage: 'अंदाजे पाणी वाया', recommendation: 'शिफारस',
+    aiCropSuggestions: 'AI पीक सूचना', basedOnConditions: 'तुमच्या हवामान परिस्थिती आणि शेत प्रोफाइलवर आधारित', noRecommendationsAvailable: 'शिफारसी उपलब्ध नाहीत.',
+    uvIndex: 'UV निर्देशांक', feelsLike: 'वाटते', demoDataMsg: 'डेमो डेटा वापरत आहे', addGpsForWeather: 'खऱ्या हवामान डेटासाठी तुमच्या शेताला GPS स्थान जोडा', daysUnit: 'दिवस',
   },
   bn: {
     welcome: 'অ্যাগ্রোগার্ডে স্বাগতম', selectLanguage: 'আপনার পছন্দের ভাষা নির্বাচন করুন', continue: 'এগিয়ে যান',
@@ -502,6 +510,8 @@ const translations: Translations = {
     yield: 'ফলন', profit: 'লাভ', weatherForecast: 'আবহাওয়া পূর্বাভাস', acres: 'একর',
     irrigationMethod: 'সেচ পদ্ধতি', irrigFlood: 'বন্যা সেচ', irrigDrip: 'ড্রিপ সেচ', irrigSprinkler: 'স্প্রিংকলার', irrigFurrow: 'নালা সেচ', irrigRainfed: 'বৃষ্টি নির্ভর (সেচ ছাড়া)', irrigCenterPivot: 'সেন্টার পিভট',
     waterEfficiencyReview: 'পানি দক্ষতা পর্যালোচনা', efficiencyScore: 'দক্ষতা স্কোর', waterWastage: 'আনুমানিক পানি অপচয়', recommendation: 'সুপারিশ',
+    aiCropSuggestions: 'AI ফসল পরামর্শ', basedOnConditions: 'আপনার আবহাওয়া পরিস্থিতি এবং খামার প্রোফাইলের উপর ভিত্তি করে', noRecommendationsAvailable: 'কোনো সুপারিশ পাওয়া যায়নি।',
+    uvIndex: 'UV সূচক', feelsLike: 'অনুভূত', demoDataMsg: 'ডেমো ডেটা ব্যবহার হচ্ছে', addGpsForWeather: 'প্রকৃত আবহাওয়া ডেটার জন্য আপনার খামারে GPS অবস্থান যোগ করুন', daysUnit: 'দিন',
   },
   gu: {
     welcome: 'એગ્રોગાર્ડમાં સ્વાગત છે', selectLanguage: 'તમારી પસંદગીની ભાષા પસંદ કરો', continue: 'ચાલુ રાખો',
@@ -562,6 +572,8 @@ const translations: Translations = {
     yield: 'ઉપજ', profit: 'નફો', weatherForecast: 'હવામાન આગાહી', acres: 'એકર',
     irrigationMethod: 'સિંચાઈ પદ્ધતિ', irrigFlood: 'પૂર સિંચાઈ', irrigDrip: 'ટપક સિંચાઈ', irrigSprinkler: 'છંટકાવ', irrigFurrow: 'ચાસ સિંચાઈ', irrigRainfed: 'વરસાદ આધારિત (સિંચાઈ વિના)', irrigCenterPivot: 'સેન્ટર પિવટ',
     waterEfficiencyReview: 'પાણી કાર્યક્ષમતા સમીક્ષા', efficiencyScore: 'કાર્યક્ષમતા સ્કોર', waterWastage: 'અંદાજિત પાણીનો બગાડ', recommendation: 'ભલામણ',
+    aiCropSuggestions: 'AI પાક સૂચનો', basedOnConditions: 'તમારી હવામાન પરિસ્થિતિઓ અને ખેતર પ્રોફાઇલના આધારે', noRecommendationsAvailable: 'કોઈ ભલામણો ઉપલબ્ધ નથી.',
+    uvIndex: 'UV સૂચકાંક', feelsLike: 'લાગે છે', demoDataMsg: 'ડેમો ડેટા વાપરી રહ્યા છીએ', addGpsForWeather: 'વાસ્તવિક હવામાન ડેટા માટે GPS સ્થાન ઉમેરો', daysUnit: 'દિવસ',
   },
   pa: {
     welcome: 'ਐਗਰੋਗਾਰਡ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ', selectLanguage: 'ਆਪਣੀ ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ ਚੁਣੋ', continue: 'ਜਾਰੀ ਰੱਖੋ',
@@ -622,6 +634,8 @@ const translations: Translations = {
     yield: 'ਝਾੜ', profit: 'ਲਾਭ', weatherForecast: 'ਮੌਸਮ ਦੀ ਭਵਿੱਖਬਾਣੀ', acres: 'ਏਕੜ',
     irrigationMethod: 'ਸਿੰਚਾਈ ਵਿਧੀ', irrigFlood: 'ਹੜ੍ਹ ਸਿੰਚਾਈ', irrigDrip: 'ਡ੍ਰਿੱਪ ਸਿੰਚਾਈ', irrigSprinkler: 'ਸਪ੍ਰਿੰਕਲਰ', irrigFurrow: 'ਨਾਲੀ ਸਿੰਚਾਈ', irrigRainfed: 'ਮੀਂਹ ਆਧਾਰਿਤ (ਸਿੰਚਾਈ ਤੋਂ ਬਿਨਾਂ)', irrigCenterPivot: 'ਸੈਂਟਰ ਪਿਵਟ',
     waterEfficiencyReview: 'ਪਾਣੀ ਕੁਸ਼ਲਤਾ ਸਮੀਖਿਆ', efficiencyScore: 'ਕੁਸ਼ਲਤਾ ਸਕੋਰ', waterWastage: 'ਅੰਦਾਜ਼ਾ ਪਾਣੀ ਬਰਬਾਦੀ', recommendation: 'ਸਿਫਾਰਸ਼',
+    aiCropSuggestions: 'AI ਫਸਲ ਸੁਝਾਅ', basedOnConditions: 'ਤੁਹਾਡੇ ਮੌਸਮ ਦੀਆਂ ਸਥਿਤੀਆਂ ਅਤੇ ਖੇਤ ਪ੍ਰੋਫਾਈਲ ਦੇ ਅਧਾਰ ਤੇ', noRecommendationsAvailable: 'ਕੋਈ ਸਿਫਾਰਸ਼ ਉਪਲਬਧ ਨਹੀਂ।',
+    uvIndex: 'UV ਸੂਚਕਾਂਕ', feelsLike: 'ਮਹਿਸੂਸ', demoDataMsg: 'ਡੈਮੋ ਡੇਟਾ ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ', addGpsForWeather: 'ਅਸਲ ਮੌਸਮ ਡੇਟਾ ਲਈ GPS ਟਿਕਾਣਾ ਜੋੜੋ', daysUnit: 'ਦਿਨ',
   },
   ml: {
     welcome: 'അഗ്രോഗാർഡിലേക്ക് സ്വാഗതം', selectLanguage: 'നിങ്ങളുടെ ഇഷ്ടഭാഷ തിരഞ്ഞെടുക്കുക', continue: 'തുടരുക',
@@ -682,6 +696,8 @@ const translations: Translations = {
     yield: 'വിളവ്', profit: 'ലാഭം', weatherForecast: 'കാലാവസ്ഥ പ്രവചനം', acres: 'ഏക്കർ',
     irrigationMethod: 'ജലസേചന രീതി', irrigFlood: 'പ്രളയ ജലസേചനം', irrigDrip: 'ഡ്രിപ്പ് ജലസേചനം', irrigSprinkler: 'സ്പ്രിംക്ലർ', irrigFurrow: 'ചാല് ജലസേചനം', irrigRainfed: 'മഴ ആശ്രിതം (ജലസേചനം ഇല്ല)', irrigCenterPivot: 'സെന്റർ പിവറ്റ്',
     waterEfficiencyReview: 'ജല കാര്യക്ഷമത അവലോകനം', efficiencyScore: 'കാര്യക്ഷമത സ്കോർ', waterWastage: 'കണക്കാക്കിയ ജല നഷ്ടം', recommendation: 'ശുപാർശ',
+    aiCropSuggestions: 'AI വിള നിർദ്ദേശങ്ങൾ', basedOnConditions: 'നിങ്ങളുടെ കാലാവസ്ഥ സാഹചര്യങ്ങളും ഫാം പ്രൊഫൈലും അടിസ്ഥാനമാക്കി', noRecommendationsAvailable: 'ശുപാർശകൾ ലഭ്യമല്ല.',
+    uvIndex: 'UV സൂചിക', feelsLike: 'അനുഭവം', demoDataMsg: 'ഡെമോ ഡാറ്റ ഉപയോഗിക്കുന്നു', addGpsForWeather: 'യഥാർത്ഥ കാലാവസ്ഥ ഡാറ്റയ്ക്ക് GPS ലൊക്കേഷൻ ചേർക്കുക', daysUnit: 'ദിവസങ്ങൾ',
   },
   or: {
     welcome: 'ଏଗ୍ରୋଗାର୍ଡରେ ସ୍ୱାଗତ', selectLanguage: 'ଆପଣଙ୍କ ପସନ୍ଦର ଭାଷା ବାଛନ୍ତୁ', continue: 'ଜାରି ରଖନ୍ତୁ',
@@ -742,6 +758,8 @@ const translations: Translations = {
     yield: 'ଉତ୍ପାଦନ', profit: 'ଲାଭ', weatherForecast: 'ପାଣିପାଗ ପୂର୍ବାନୁମାନ', acres: 'ଏକର',
     irrigationMethod: 'ଜଳସେଚନ ପଦ୍ଧତି', irrigFlood: 'ବନ୍ୟା ଜଳସେଚନ', irrigDrip: 'ଟିପା ଜଳସେଚନ', irrigSprinkler: 'ସ୍ପ୍ରିଙ୍କଲର', irrigFurrow: 'ନାଳ ଜଳସେଚନ', irrigRainfed: 'ବର୍ଷା ଆଧାରିତ (ଜଳସେଚନ ବିନା)', irrigCenterPivot: 'ସେଣ୍ଟର ପିଭଟ',
     waterEfficiencyReview: 'ଜଳ ଦକ୍ଷତା ସମୀକ୍ଷା', efficiencyScore: 'ଦକ୍ଷତା ସ୍କୋର', waterWastage: 'ଅନୁମାନିତ ଜଳ ଅପଚୟ', recommendation: 'ସୁପାରିଶ',
+    aiCropSuggestions: 'AI ଫସଲ ପରାମର୍ଶ', basedOnConditions: 'ଆପଣଙ୍କ ପାଣିପାଗ ପରିସ୍ଥିତି ଏବଂ ଚାଷ ପ୍ରୋଫାଇଲ ଉପରେ ଆଧାରିତ', noRecommendationsAvailable: 'କୌଣସି ସୁପାରିଶ ଉପଲବ୍ଧ ନାହିଁ।',
+    uvIndex: 'UV ସୂଚକାଙ୍କ', feelsLike: 'ଅନୁଭବ', demoDataMsg: 'ଡେମୋ ଡାଟା ବ୍ୟବହାର ହେଉଛି', addGpsForWeather: 'ପ୍ରକୃତ ପାଣିପାଗ ଡାଟା ପାଇଁ GPS ସ୍ଥାନ ଯୋଡ଼ନ୍ତୁ', daysUnit: 'ଦିନ',
   },
 };
 
