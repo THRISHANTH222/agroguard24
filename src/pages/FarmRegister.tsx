@@ -38,6 +38,8 @@ export default function FarmRegister() {
     latitude: null as number | null, longitude: null as number | null,
     irrigationMethod: 'flood',
   });
+  const [polygon, setPolygon] = useState<[number, number][]>([]);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => { if (!user) return; loadFarms(); }, [user]);
 
