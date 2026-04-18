@@ -299,6 +299,51 @@ export default function FarmRegister() {
           )}
         </motion.div>
 
+        {/* Satellite map area selection */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (fields.length + 0.5) * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
+            <MapIcon className="w-4 h-4 text-primary" /> Select Farm Area on Satellite Map
+          </label>
+          <p className="text-xs text-muted-foreground mb-3">
+            Draw your farm boundary on the satellite view. Farm size and GPS will be auto-filled.
+          </p>
+
+          {!showMap && (
+            <Button type="button" variant="outline" onClick={() => setShowMap(true)} className="w-full gap-2">
+              <Pencil className="w-4 h-4" /> Open Satellite Map to Draw Farm Area
+            </Button>
+          )}
+
+          {showMap && (
+            <div className="space-y-2">
+              <FarmAreaMap
+                center={[form.latitude ?? 20.5937, form.longitude ?? 78.9629]}
+                initialPolygon={polygon.length >= 3 ? polygon : null}
+                onAreaChange={(poly, acres, centroid) => {
+                  setPolygon(poly);
+                  if (poly.length >= 3) {
+                    setForm(prev => ({
+                      ...prev,
+                      farmSize: acres.toFixed(2),
+                      latitude: centroid[0],
+                      longitude: centroid[1],
+                    }));
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                👉 Use the polygon or rectangle tool (top-right) to draw your farm boundary. Use the edit tool to adjust.
+              </p>
+              {polygon.length >= 3 && form.farmSize && (
+                <div className="p-3 rounded-lg bg-success/15 border border-success/20 flex items-center gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-success" />
+                  <span className="text-foreground">Farm area selected: <strong>{form.farmSize} acres</strong></span>
+                </div>
+              )}
+            </div>
+          )}
+        </motion.div>
+
         {/* Irrigation method */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (fields.length + 1) * 0.04 }}>
           <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Droplets className="w-4 h-4 text-primary" /> {t('irrigationMethod')}</label>
