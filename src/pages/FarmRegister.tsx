@@ -154,6 +154,8 @@ export default function FarmRegister() {
       toast.success(t('farmAddedSuccess'));
       setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null, irrigationMethod: 'flood' });
       setLocationMode('gps');
+      setPolygon([]);
+      setShowMap(false);
       loadFarms();
     } catch (err: any) { toast.error(err.message || 'Failed to save farm'); }
     finally { setLoading(false); }
