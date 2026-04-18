@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import FarmAreaMap from '@/components/farm/FarmAreaMap';
 
 interface Farm {
   id: string; name: string; location: string; farm_size: number; soil_type: string;
