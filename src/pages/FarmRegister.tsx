@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2, Droplets, Locate, Keyboard } from 'lucide-react';
+import { UserPlus, MapPin, Ruler, Layers, Wheat, CheckCircle2, Loader2, Navigation, Plus, Trash2, Droplets, Locate, Keyboard, Map as MapIcon, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import FarmAreaMap from '@/components/farm/FarmAreaMap';
 
 interface Farm {
   id: string; name: string; location: string; farm_size: number; soil_type: string;
@@ -37,6 +38,8 @@ export default function FarmRegister() {
     latitude: null as number | null, longitude: null as number | null,
     irrigationMethod: 'flood',
   });
+  const [polygon, setPolygon] = useState<[number, number][]>([]);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => { if (!user) return; loadFarms(); }, [user]);
 
@@ -151,6 +154,8 @@ export default function FarmRegister() {
       toast.success(t('farmAddedSuccess'));
       setForm({ name: '', location: '', farmSize: '', soilType: '', currentCrop: '', cropHistory: '', latitude: null, longitude: null, irrigationMethod: 'flood' });
       setLocationMode('gps');
+      setPolygon([]);
+      setShowMap(false);
       loadFarms();
     } catch (err: any) { toast.error(err.message || 'Failed to save farm'); }
     finally { setLoading(false); }
@@ -290,6 +295,51 @@ export default function FarmRegister() {
               <p className="text-xs text-muted-foreground">
                 GPS coordinates will be auto-detected from the location name
               </p>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Satellite map area selection */}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (fields.length + 0.5) * 0.04 }}>
+          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
+            <MapIcon className="w-4 h-4 text-primary" /> Select Farm Area on Satellite Map
+          </label>
+          <p className="text-xs text-muted-foreground mb-3">
+            Draw your farm boundary on the satellite view. Farm size and GPS will be auto-filled.
+          </p>
+
+          {!showMap && (
+            <Button type="button" variant="outline" onClick={() => setShowMap(true)} className="w-full gap-2">
+              <Pencil className="w-4 h-4" /> Open Satellite Map to Draw Farm Area
+            </Button>
+          )}
+
+          {showMap && (
+            <div className="space-y-2">
+              <FarmAreaMap
+                center={[form.latitude ?? 20.5937, form.longitude ?? 78.9629]}
+                initialPolygon={polygon.length >= 3 ? polygon : null}
+                onAreaChange={(poly, acres, centroid) => {
+                  setPolygon(poly);
+                  if (poly.length >= 3) {
+                    setForm(prev => ({
+                      ...prev,
+                      farmSize: acres.toFixed(2),
+                      latitude: centroid[0],
+                      longitude: centroid[1],
+                    }));
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                👉 Use the polygon or rectangle tool (top-right) to draw your farm boundary. Use the edit tool to adjust.
+              </p>
+              {polygon.length >= 3 && form.farmSize && (
+                <div className="p-3 rounded-lg bg-success/15 border border-success/20 flex items-center gap-2 text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-success" />
+                  <span className="text-foreground">Farm area selected: <strong>{form.farmSize} acres</strong></span>
+                </div>
+              )}
             </div>
           )}
         </motion.div>
