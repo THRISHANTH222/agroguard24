@@ -10,6 +10,7 @@ interface Props {
   longitude: number | null;
   farmName: string;
   soilType: string;
+  boundary?: [number, number][] | null;
 }
 
 type BaseMapStyle = 'satellite' | 'light' | 'dark';
