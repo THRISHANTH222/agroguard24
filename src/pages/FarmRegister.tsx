@@ -149,6 +149,7 @@ export default function FarmRegister() {
         crop_history: form.cropHistory.split(',').map(c => c.trim()).filter(Boolean),
         user_id: user.id, latitude: lat, longitude: lng,
         irrigation_method: form.irrigationMethod,
+        boundary: polygon.length >= 3 ? polygon : null,
       });
       if (error) throw error;
       toast.success(t('farmAddedSuccess'));

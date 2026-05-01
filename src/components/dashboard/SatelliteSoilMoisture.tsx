@@ -10,6 +10,7 @@ interface Props {
   longitude: number | null;
   farmName: string;
   soilType: string;
+  boundary?: [number, number][] | null;
 }
 
 type BaseMapStyle = 'satellite' | 'light' | 'dark';
@@ -43,6 +44,8 @@ interface MoisturePoint {
   lat: number;
   lng: number;
   value: number;
+  cellLat?: number;
+  cellLng?: number;
 }
 
 function getMoistureColor(value: number): string {
@@ -94,14 +97,47 @@ function generateSampleGrid(lat: number, lng: number, gridSize: number = 5, spac
   return points;
 }
 
+// Point-in-polygon (ray casting)
+function pointInPolygon(lat: number, lng: number, poly: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [yi, xi] = poly[i];
+    const [yj, xj] = poly[j];
+    const intersect = (yi > lat) !== (yj > lat) &&
+      lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+// Generate grid sample points covering polygon bbox (only those inside polygon)
+function generatePolygonGrid(poly: [number, number][], gridSize: number = 8): { lat: number; lng: number; cellLat: number; cellLng: number }[] {
+  const lats = poly.map(p => p[0]);
+  const lngs = poly.map(p => p[1]);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const stepLat = (maxLat - minLat) / gridSize;
+  const stepLng = (maxLng - minLng) / gridSize;
+  const points: { lat: number; lng: number; cellLat: number; cellLng: number }[] = [];
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const lat = minLat + (i + 0.5) * stepLat;
+      const lng = minLng + (j + 0.5) * stepLng;
+      if (pointInPolygon(lat, lng, poly)) {
+        points.push({ lat, lng, cellLat: stepLat, cellLng: stepLng });
+      }
+    }
+  }
+  return points;
+}
+
 async function fetchMoistureData(
-  points: { lat: number; lng: number }[],
+  points: { lat: number; lng: number; cellLat?: number; cellLng?: number }[],
   depthParam: string
 ): Promise<MoisturePoint[]> {
   const results: MoisturePoint[] = [];
 
-  // Batch into groups of 5 to avoid overwhelming the API
-  const batches: { lat: number; lng: number }[][] = [];
+  const batches: typeof points[] = [];
   for (let i = 0; i < points.length; i += 5) {
     batches.push(points.slice(i, i + 5));
   }
@@ -114,10 +150,9 @@ async function fetchMoistureData(
         if (!res.ok) return null;
         const data = await res.json();
         const values: number[] = data?.hourly?.[depthParam] ?? [];
-        // Get the latest non-null value
         const latest = values.filter((v: number | null) => v !== null).pop();
         if (latest == null) return null;
-        return { lat: pt.lat, lng: pt.lng, value: latest } as MoisturePoint;
+        return { lat: pt.lat, lng: pt.lng, value: latest, cellLat: pt.cellLat, cellLng: pt.cellLng } as MoisturePoint;
       } catch {
         return null;
       }
@@ -126,7 +161,6 @@ async function fetchMoistureData(
     const batchResults = await Promise.all(promises);
     results.push(...batchResults.filter((r): r is MoisturePoint => r !== null));
 
-    // Small delay between batches
     if (batches.indexOf(batch) < batches.length - 1) {
       await new Promise((r) => setTimeout(r, 200));
     }
@@ -135,7 +169,7 @@ async function fetchMoistureData(
   return results;
 }
 
-export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType }: Props) {
+export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType, boundary }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
@@ -147,46 +181,43 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
   const [dataLoading, setDataLoading] = useState(false);
   const [showLegend, setShowLegend] = useState(true);
   const [opacity, setOpacity] = useState(75);
-  const [baseMap, setBaseMap] = useState<BaseMapStyle>('dark');
+  const [baseMap, setBaseMap] = useState<BaseMapStyle>('satellite');
   const [moistureData, setMoistureData] = useState<Record<DepthLayer, MoisturePoint[]>>({
     surface: [],
     shallow: [],
     deep: [],
   });
-  const [farmMoisture, setFarmMoisture] = useState<number | null>(null);
 
   const lat = latitude ?? 20.5;
   const lng = longitude ?? 78.9;
+  const hasBoundary = !!(boundary && boundary.length >= 3);
 
   // Fetch moisture data
   const loadMoistureData = useCallback(async (depth: DepthLayer) => {
-    if (moistureData[depth].length > 0) {
-      // Already cached
-      const farmPt = moistureData[depth].find(
-        (p) => Math.abs(p.lat - lat) < 0.01 && Math.abs(p.lng - lng) < 0.01
-      );
-      setFarmMoisture(farmPt?.value ?? null);
-      return;
-    }
+    if (moistureData[depth].length > 0) return;
 
     setDataLoading(true);
     try {
-      const samplePoints = generateSampleGrid(lat, lng, 5, 0.15);
+      let samplePoints: { lat: number; lng: number; cellLat?: number; cellLng?: number }[];
+      if (hasBoundary) {
+        samplePoints = generatePolygonGrid(boundary as [number, number][], 8);
+        // Ensure at least the centroid is sampled if grid empty (very small polygon)
+        if (samplePoints.length === 0) {
+          samplePoints = [{ lat, lng, cellLat: 0.001, cellLng: 0.001 }];
+        }
+      } else {
+        samplePoints = generateSampleGrid(lat, lng, 5, 0.15);
+      }
       const depthConfig = DEPTH_LAYERS.find((d) => d.id === depth)!;
       const data = await fetchMoistureData(samplePoints, depthConfig.param);
 
       setMoistureData((prev) => ({ ...prev, [depth]: data }));
-
-      const farmPt = data.find(
-        (p) => Math.abs(p.lat - lat) < 0.01 && Math.abs(p.lng - lng) < 0.01
-      );
-      setFarmMoisture(farmPt?.value ?? null);
     } catch (err) {
       console.error('Failed to fetch moisture data:', err);
     } finally {
       setDataLoading(false);
     }
-  }, [lat, lng, moistureData]);
+  }, [lat, lng, moistureData, hasBoundary, boundary]);
 
   // Init map
   useEffect(() => {
@@ -194,14 +225,26 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
 
     const map = L.map(mapRef.current, {
       center: [lat, lng],
-      zoom: 8,
+      zoom: hasBoundary ? 16 : 8,
       zoomControl: true,
       attributionControl: true,
     });
 
-    applyBaseLayer(map, 'dark');
+    applyBaseLayer(map, 'satellite');
     moistureLayerRef.current = L.layerGroup().addTo(map);
     leafletMap.current = map;
+
+    // Draw the farm boundary polygon (if available)
+    if (hasBoundary) {
+      const poly = L.polygon(boundary as [number, number][], {
+        color: '#22c55e',
+        weight: 3,
+        fillOpacity: 0,
+        dashArray: '6,4',
+      }).addTo(map);
+      poly.bindTooltip(farmName, { permanent: false, direction: 'top' });
+      map.fitBounds(poly.getBounds(), { padding: [30, 30] });
+    }
 
     // Farm marker
     const farmIcon = L.divIcon({
@@ -235,6 +278,7 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       map.remove();
       leafletMap.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lng]);
 
   // Render moisture overlay when data changes
@@ -253,10 +297,13 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       const label = getMoistureLabel(pt.value);
       const pct = (pt.value * 100).toFixed(1);
 
+      const dLat = (pt.cellLat ?? 0.14) / 2;
+      const dLng = (pt.cellLng ?? 0.14) / 2;
+
       const rect = L.rectangle(
         [
-          [pt.lat - 0.07, pt.lng - 0.07],
-          [pt.lat + 0.07, pt.lng + 0.07],
+          [pt.lat - dLat, pt.lng - dLng],
+          [pt.lat + dLat, pt.lng + dLng],
         ],
         {
           color: 'transparent',
@@ -324,7 +371,13 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
   };
 
   const centerOnFarm = () => {
-    leafletMap.current?.setView([lat, lng], 8, { animate: true });
+    if (!leafletMap.current) return;
+    if (hasBoundary) {
+      const poly = L.polygon(boundary as [number, number][]);
+      leafletMap.current.fitBounds(poly.getBounds(), { padding: [30, 30], animate: true });
+    } else {
+      leafletMap.current.setView([lat, lng], 8, { animate: true });
+    }
   };
 
   const depthConfig = DEPTH_LAYERS.find((d) => d.id === activeDepth)!;
@@ -350,19 +403,6 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
           </div>
         </div>
 
-        {/* Farm moisture reading */}
-        {farmMoisture !== null && (
-          <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-accent/40">
-            <div
-              className="w-3 h-3 rounded-full border border-border"
-              style={{ backgroundColor: getMoistureColor(farmMoisture) }}
-            />
-            <span className="text-xs font-medium text-foreground">
-              Your farm: <b>{(farmMoisture * 100).toFixed(1)}%</b> ({getMoistureLabel(farmMoisture)})
-            </span>
-            <span className="text-[10px] text-muted-foreground ml-auto">{depthConfig.description}</span>
-          </div>
-        )}
 
         <p className="text-xs text-muted-foreground mb-3">
           Open-Meteo ERA5-Land reanalysis · {depthConfig.description}
