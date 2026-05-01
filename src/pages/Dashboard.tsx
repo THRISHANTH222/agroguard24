@@ -38,7 +38,7 @@ export default function Dashboard() {
         const { data, error } = await supabase.from('farms').select('*').eq('user_id', user.id).order('updated_at', { ascending: false });
         if (error) throw error;
         if (!data || data.length === 0) { navigate('/', { replace: true }); return; }
-        const farmData = data as FarmRow[];
+        const farmData = data as unknown as FarmRow[];
         setFarms(farmData); setSelectedFarm(farmData[0]);
       } catch { navigate('/', { replace: true }); }
       finally { setLoading(false); }
