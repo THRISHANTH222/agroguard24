@@ -3,6 +3,34 @@ import L from 'leaflet';
 import 'leaflet-draw';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw/dist/leaflet.draw.css';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+// Fix default marker icon path under bundlers (Vite)
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+// Patch leaflet-draw's readableArea which throws "type is not defined" in some builds
+const GeometryUtil: any = (L as any).GeometryUtil;
+if (GeometryUtil && GeometryUtil.readableArea) {
+  const original = GeometryUtil.readableArea;
+  GeometryUtil.readableArea = function (area: number, isMetric: any, precision: any) {
+    try {
+      return original.call(this, area, isMetric, precision);
+    } catch {
+      const acres = area / 4046.8564224;
+      const ha = area / 10000;
+      return acres >= 0.1
+        ? `${acres.toFixed(2)} acres`
+        : `${ha.toFixed(4)} ha`;
+    }
+  };
+}
 
 interface FarmAreaMapProps {
   center: [number, number]; // [lat, lng]
