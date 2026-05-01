@@ -44,6 +44,8 @@ interface MoisturePoint {
   lat: number;
   lng: number;
   value: number;
+  cellLat?: number;
+  cellLng?: number;
 }
 
 function getMoistureColor(value: number): string {
