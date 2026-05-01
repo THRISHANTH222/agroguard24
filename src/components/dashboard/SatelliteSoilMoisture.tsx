@@ -397,19 +397,6 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
           </div>
         </div>
 
-        {/* Farm moisture reading */}
-        {farmMoisture !== null && (
-          <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-accent/40">
-            <div
-              className="w-3 h-3 rounded-full border border-border"
-              style={{ backgroundColor: getMoistureColor(farmMoisture) }}
-            />
-            <span className="text-xs font-medium text-foreground">
-              Your farm: <b>{(farmMoisture * 100).toFixed(1)}%</b> ({getMoistureLabel(farmMoisture)})
-            </span>
-            <span className="text-[10px] text-muted-foreground ml-auto">{depthConfig.description}</span>
-          </div>
-        )}
 
         <p className="text-xs text-muted-foreground mb-3">
           Open-Meteo ERA5-Land reanalysis · {depthConfig.description}
