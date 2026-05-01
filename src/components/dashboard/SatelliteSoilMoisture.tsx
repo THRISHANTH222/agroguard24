@@ -297,10 +297,13 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
       const label = getMoistureLabel(pt.value);
       const pct = (pt.value * 100).toFixed(1);
 
+      const dLat = (pt.cellLat ?? 0.14) / 2;
+      const dLng = (pt.cellLng ?? 0.14) / 2;
+
       const rect = L.rectangle(
         [
-          [pt.lat - 0.07, pt.lng - 0.07],
-          [pt.lat + 0.07, pt.lng + 0.07],
+          [pt.lat - dLat, pt.lng - dLng],
+          [pt.lat + dLat, pt.lng + dLng],
         ],
         {
           color: 'transparent',
