@@ -371,7 +371,13 @@ export default function SatelliteSoilMoisture({ latitude, longitude, farmName, s
   };
 
   const centerOnFarm = () => {
-    leafletMap.current?.setView([lat, lng], 8, { animate: true });
+    if (!leafletMap.current) return;
+    if (hasBoundary) {
+      const poly = L.polygon(boundary as [number, number][]);
+      leafletMap.current.fitBounds(poly.getBounds(), { padding: [30, 30], animate: true });
+    } else {
+      leafletMap.current.setView([lat, lng], 8, { animate: true });
+    }
   };
 
   const depthConfig = DEPTH_LAYERS.find((d) => d.id === activeDepth)!;
