@@ -60,6 +60,7 @@ export type Database = {
       }
       farms: {
         Row: {
+          boundary: Json | null
           created_at: string
           crop_history: string[] | null
           current_crop: string
@@ -75,6 +76,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          boundary?: Json | null
           created_at?: string
           crop_history?: string[] | null
           current_crop: string
@@ -90,6 +92,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          boundary?: Json | null
           created_at?: string
           crop_history?: string[] | null
           current_crop?: string
