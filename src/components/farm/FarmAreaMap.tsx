@@ -3,6 +3,34 @@ import L from 'leaflet';
 import 'leaflet-draw';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-draw/dist/leaflet.draw.css';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+// Fix default marker icon path under bundlers (Vite)
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
+
+// Patch leaflet-draw's readableArea which throws "type is not defined" in some builds
+const GeometryUtil: any = (L as any).GeometryUtil;
+if (GeometryUtil && GeometryUtil.readableArea) {
+  const original = GeometryUtil.readableArea;
+  GeometryUtil.readableArea = function (area: number, isMetric: any, precision: any) {
+    try {
+      return original.call(this, area, isMetric, precision);
+    } catch {
+      const acres = area / 4046.8564224;
+      const ha = area / 10000;
+      return acres >= 0.1
+        ? `${acres.toFixed(2)} acres`
+        : `${ha.toFixed(4)} ha`;
+    }
+  };
+}
 
 interface FarmAreaMapProps {
   center: [number, number]; // [lat, lng]
@@ -120,10 +148,21 @@ export default function FarmAreaMap({ center, initialPolygon, onAreaChange }: Fa
       map.fitBounds(poly.getBounds(), { padding: [20, 20] });
     }
 
-    // Fix sizing if container was hidden
-    setTimeout(() => map.invalidateSize(), 100);
+    // Fix sizing if container was hidden / animated in
+    const invalidate = () => map.invalidateSize();
+    const t1 = setTimeout(invalidate, 50);
+    const t2 = setTimeout(invalidate, 250);
+    const t3 = setTimeout(invalidate, 600);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+      ro = new ResizeObserver(() => map.invalidateSize());
+      ro.observe(containerRef.current);
+    }
 
     return () => {
+      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
+      if (ro) ro.disconnect();
       map.remove();
       mapRef.current = null;
       drawnItemsRef.current = null;
