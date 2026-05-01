@@ -132,13 +132,12 @@ function generatePolygonGrid(poly: [number, number][], gridSize: number = 8): { 
 }
 
 async function fetchMoistureData(
-  points: { lat: number; lng: number }[],
+  points: { lat: number; lng: number; cellLat?: number; cellLng?: number }[],
   depthParam: string
 ): Promise<MoisturePoint[]> {
   const results: MoisturePoint[] = [];
 
-  // Batch into groups of 5 to avoid overwhelming the API
-  const batches: { lat: number; lng: number }[][] = [];
+  const batches: typeof points[] = [];
   for (let i = 0; i < points.length; i += 5) {
     batches.push(points.slice(i, i + 5));
   }
@@ -151,10 +150,9 @@ async function fetchMoistureData(
         if (!res.ok) return null;
         const data = await res.json();
         const values: number[] = data?.hourly?.[depthParam] ?? [];
-        // Get the latest non-null value
         const latest = values.filter((v: number | null) => v !== null).pop();
         if (latest == null) return null;
-        return { lat: pt.lat, lng: pt.lng, value: latest } as MoisturePoint;
+        return { lat: pt.lat, lng: pt.lng, value: latest, cellLat: pt.cellLat, cellLng: pt.cellLng } as MoisturePoint;
       } catch {
         return null;
       }
@@ -163,7 +161,6 @@ async function fetchMoistureData(
     const batchResults = await Promise.all(promises);
     results.push(...batchResults.filter((r): r is MoisturePoint => r !== null));
 
-    // Small delay between batches
     if (batches.indexOf(batch) < batches.length - 1) {
       await new Promise((r) => setTimeout(r, 200));
     }
