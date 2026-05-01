@@ -99,7 +99,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
           <DynamicSensorCharts soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} location={selectedFarm.location} latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} weatherData={weatherData} />
-          <SatelliteSoilMoisture latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} farmName={selectedFarm.name} soilType={selectedFarm.soil_type} />
+          <SatelliteSoilMoisture latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} farmName={selectedFarm.name} soilType={selectedFarm.soil_type} boundary={selectedFarm.boundary} />
           <CropSuggestion farmDetails={{ soil_type: selectedFarm.soil_type, location: selectedFarm.location, current_crop: selectedFarm.current_crop, farm_size: selectedFarm.farm_size }} />
         </div>
         <div className="space-y-5">
