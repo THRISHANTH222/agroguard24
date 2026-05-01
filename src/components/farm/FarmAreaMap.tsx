@@ -148,10 +148,21 @@ export default function FarmAreaMap({ center, initialPolygon, onAreaChange }: Fa
       map.fitBounds(poly.getBounds(), { padding: [20, 20] });
     }
 
-    // Fix sizing if container was hidden
-    setTimeout(() => map.invalidateSize(), 100);
+    // Fix sizing if container was hidden / animated in
+    const invalidate = () => map.invalidateSize();
+    const t1 = setTimeout(invalidate, 50);
+    const t2 = setTimeout(invalidate, 250);
+    const t3 = setTimeout(invalidate, 600);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+      ro = new ResizeObserver(() => map.invalidateSize());
+      ro.observe(containerRef.current);
+    }
 
     return () => {
+      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
+      if (ro) ro.disconnect();
       map.remove();
       mapRef.current = null;
       drawnItemsRef.current = null;
