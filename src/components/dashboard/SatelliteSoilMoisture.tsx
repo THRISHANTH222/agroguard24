@@ -136,7 +136,7 @@ async function fetchMoistureData(
   return results;
 }
 
-export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType }: Props) {
+export default function SatelliteSoilMoisture({ latitude, longitude, farmName, soilType, boundary }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
