@@ -95,6 +95,40 @@ function generateSampleGrid(lat: number, lng: number, gridSize: number = 5, spac
   return points;
 }
 
+// Point-in-polygon (ray casting)
+function pointInPolygon(lat: number, lng: number, poly: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [yi, xi] = poly[i];
+    const [yj, xj] = poly[j];
+    const intersect = (yi > lat) !== (yj > lat) &&
+      lng < ((xj - xi) * (lat - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+// Generate grid sample points covering polygon bbox (only those inside polygon)
+function generatePolygonGrid(poly: [number, number][], gridSize: number = 8): { lat: number; lng: number; cellLat: number; cellLng: number }[] {
+  const lats = poly.map(p => p[0]);
+  const lngs = poly.map(p => p[1]);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const stepLat = (maxLat - minLat) / gridSize;
+  const stepLng = (maxLng - minLng) / gridSize;
+  const points: { lat: number; lng: number; cellLat: number; cellLng: number }[] = [];
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const lat = minLat + (i + 0.5) * stepLat;
+      const lng = minLng + (j + 0.5) * stepLng;
+      if (pointInPolygon(lat, lng, poly)) {
+        points.push({ lat, lng, cellLat: stepLat, cellLng: stepLng });
+      }
+    }
+  }
+  return points;
+}
+
 async function fetchMoistureData(
   points: { lat: number; lng: number }[],
   depthParam: string
