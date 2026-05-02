@@ -9,7 +9,7 @@ import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
-import { mockSensorData } from '@/data/mockData';
+import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
