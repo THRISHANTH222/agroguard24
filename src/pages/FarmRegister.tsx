@@ -354,7 +354,7 @@ export default function FarmRegister() {
                     // Auto-fill location from centroid via reverse geocoding
                     reverseGeocode(centroid[0], centroid[1]).then((name) => {
                       if (name) {
-                        setForm(prev => ({ ...prev, location: prev.location?.trim() ? prev.location : name }));
+                        setForm(prev => ({ ...prev, location: name }));
                       }
                     });
                   }
