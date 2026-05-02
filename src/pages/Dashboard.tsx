@@ -9,7 +9,7 @@ import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
-import { mockSensorData } from '@/data/mockData';
+import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,12 +49,7 @@ export default function Dashboard() {
   if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   if (!selectedFarm) return null;
 
-  const { nutrients } = mockSensorData;
-  const nutrientItems = [
-    { label: t('nitrogen'), value: nutrients.nitrogen, color: 'bg-primary' },
-    { label: t('phosphorus'), value: nutrients.phosphorus, color: 'bg-info' },
-    { label: t('potassium'), value: nutrients.potassium, color: 'bg-secondary' },
-  ];
+
 
   return (
     <div className="space-y-6">
@@ -107,17 +102,7 @@ export default function Dashboard() {
           <WaterEfficiencyReview irrigationMethod={selectedFarm.irrigation_method || 'flood'} soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} farmSize={selectedFarm.farm_size} />
           <FertilizerTracker farmId={selectedFarm.id} />
           <FarmImageUpload farmId={selectedFarm.id} farmDetails={{ name: selectedFarm.name, soil_type: selectedFarm.soil_type, current_crop: selectedFarm.current_crop }} />
-          <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-            <h3 className="font-display font-semibold text-foreground mb-2">{t('soilNutrients')}</h3>
-            <div className="space-y-3">
-              {nutrientItems.map((n) => (
-                <div key={n.label}>
-                  <div className="flex justify-between text-xs mb-1"><span className="text-muted-foreground">{n.label}</span><span className="font-medium text-foreground">{n.value}%</span></div>
-                  <div className="h-2 rounded-full bg-muted"><div className={`h-2 rounded-full ${n.color} transition-all`} style={{ width: `${n.value}%` }} /></div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <SoilNutrients latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} soilType={selectedFarm.soil_type} />
         </div>
       </div>
 
