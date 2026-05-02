@@ -170,15 +170,16 @@ export default function FarmAreaMap({ center, initialPolygon, onAreaChange }: Fa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Recenter when center changes (e.g., GPS captured)
+  // Recenter when center changes (e.g., GPS captured or manual location typed)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     const items = drawnItemsRef.current;
     if (items && items.getLayers().length === 0) {
       map.setView(center, 17);
+      setTimeout(() => map.invalidateSize(), 100);
     }
-  }, [center]);
+  }, [center[0], center[1]]);
 
   return (
     <div
