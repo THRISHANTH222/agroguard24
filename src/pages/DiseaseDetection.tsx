@@ -18,6 +18,14 @@ export default function DiseaseDetection() {
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please upload an image file');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('Image must be less than 5MB');
+        return;
+      }
       setImage(URL.createObjectURL(file)); setImageName(file.name); setResults(null);
       const reader = new FileReader();
       reader.onloadend = () => setImageBase64((reader.result as string).split(',')[1]);
