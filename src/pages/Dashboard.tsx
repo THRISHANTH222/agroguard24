@@ -49,12 +49,7 @@ export default function Dashboard() {
   if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
   if (!selectedFarm) return null;
 
-  const { nutrients } = mockSensorData;
-  const nutrientItems = [
-    { label: t('nitrogen'), value: nutrients.nitrogen, color: 'bg-primary' },
-    { label: t('phosphorus'), value: nutrients.phosphorus, color: 'bg-info' },
-    { label: t('potassium'), value: nutrients.potassium, color: 'bg-secondary' },
-  ];
+
 
   return (
     <div className="space-y-6">
