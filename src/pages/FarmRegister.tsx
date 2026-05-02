@@ -43,6 +43,28 @@ export default function FarmRegister() {
 
   useEffect(() => { if (!user) return; loadFarms(); }, [user]);
 
+  // When user types location manually, debounce and forward-geocode to recenter the map
+  useEffect(() => {
+    if (locationMode !== 'manual') return;
+    const query = form.location.trim();
+    if (query.length < 3) return;
+    const handle = setTimeout(async () => {
+      const coords = await forwardGeocode(query);
+      if (coords) {
+        setForm(prev => {
+          if (prev.latitude !== null && prev.longitude !== null &&
+              Math.abs(prev.latitude - coords.lat) < 0.0005 &&
+              Math.abs(prev.longitude - coords.lon) < 0.0005) {
+            return prev;
+          }
+          return { ...prev, latitude: coords.lat, longitude: coords.lon };
+        });
+      }
+    }, 800);
+    return () => clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.location, locationMode]);
+
   const loadFarms = async () => {
     if (!user) return;
     try {
@@ -329,6 +351,12 @@ export default function FarmRegister() {
                       latitude: centroid[0],
                       longitude: centroid[1],
                     }));
+                    // Auto-fill location from centroid via reverse geocoding
+                    reverseGeocode(centroid[0], centroid[1]).then((name) => {
+                      if (name) {
+                        setForm(prev => ({ ...prev, location: name }));
+                      }
+                    });
                   }
                 }}
               />
