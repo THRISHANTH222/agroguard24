@@ -58,6 +58,20 @@ serve(async (req) => {
     }
 
     const { imageBase64, imageName } = await req.json();
+
+    // Size limit: ~4 MB decoded (base64 is ~1.37x raw size)
+    const MAX_BASE64_BYTES = 5_242_880;
+    if (imageBase64 && typeof imageBase64 === "string" && imageBase64.length > MAX_BASE64_BYTES) {
+      return new Response(JSON.stringify({ error: "Image too large. Maximum 4 MB allowed." }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (imageName && typeof imageName === "string" && imageName.length > 255) {
+      return new Response(JSON.stringify({ error: "Image name too long." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
