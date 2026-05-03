@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.farm-review]
 verify_jwt = false
+
+[functions.irrigation-advisor]
+verify_jwt = false
