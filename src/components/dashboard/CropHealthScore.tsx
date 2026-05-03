@@ -63,14 +63,15 @@ export function computeCropHealth({ soilType, currentCrop, location, irrigationM
   }
 
   // Weather conditions (max ±10)
-  if (weather) {
+  if (weather?.current) {
+    const { temp, humidity } = weather.current;
     let impact = 0;
     const notes: string[] = [];
-    if (weather.temperature > 38) { impact -= 8; notes.push(`heat ${weather.temperature}°C`); }
-    else if (weather.temperature < 10) { impact -= 6; notes.push(`cold ${weather.temperature}°C`); }
-    else { impact += 4; notes.push(`temp ${weather.temperature}°C OK`); }
-    if (weather.humidity > 85) { impact -= 3; notes.push('high humidity (disease risk)'); }
-    else if (weather.humidity < 25) { impact -= 3; notes.push('low humidity (stress)'); }
+    if (temp > 38) { impact -= 8; notes.push(`heat ${temp}°C`); }
+    else if (temp < 10) { impact -= 6; notes.push(`cold ${temp}°C`); }
+    else { impact += 4; notes.push(`temp ${temp}°C OK`); }
+    if (humidity > 85) { impact -= 3; notes.push('high humidity (disease risk)'); }
+    else if (humidity < 25) { impact -= 3; notes.push('low humidity (stress)'); }
     else { impact += 2; }
     score += impact;
     factors.push({ name: 'Weather', impact, note: notes.join(', ') });
