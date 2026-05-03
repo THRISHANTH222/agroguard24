@@ -100,5 +100,5 @@ export function computeCropHealth({ soilType, currentCrop, location, irrigationM
 }
 
 export function useCropHealthScore(args: Args): CropHealthResult {
-  return useMemo(() => computeCropHealth(args), [args.soilType, args.currentCrop, args.location, args.irrigationMethod, args.latitude, args.weather?.temperature, args.weather?.humidity]);
+  return useMemo(() => computeCropHealth(args), [args.soilType, args.currentCrop, args.location, args.irrigationMethod, args.latitude, args.weather?.current?.temp, args.weather?.current?.humidity]);
 }
