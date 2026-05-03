@@ -126,3 +126,46 @@ function RiskAlertsSection({ selectedFarm, completedAlerts, onToggleComplete, t 
     </div>
   );
 }
+
+function CropHealthMetric({ farm, weather, t }: { farm: FarmRow; weather: WeatherData | null; t: (key: any) => string }) {
+  const result = useCropHealthScore({
+    soilType: farm.soil_type,
+    currentCrop: farm.current_crop,
+    location: farm.location,
+    farmSize: farm.farm_size,
+    irrigationMethod: farm.irrigation_method,
+    latitude: farm.latitude,
+    weather,
+  });
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="cursor-help">
+            <MetricCard
+              icon={Activity}
+              label={t('cropHealthScore')}
+              value={`${result.score}/100`}
+              variant={result.variant === 'danger' ? 'danger' : result.variant}
+              trend={result.trend}
+              trendValue={result.trendValue}
+              subtext={`${result.label} · ${farm.current_crop}`}
+            />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-xs">
+          <p className="font-semibold mb-1">Score breakdown</p>
+          <ul className="space-y-1 text-xs">
+            {result.factors.map((f, i) => (
+              <li key={i} className="flex justify-between gap-3">
+                <span>{f.name}: <span className="text-muted-foreground">{f.note}</span></span>
+                <span className={f.impact >= 0 ? 'text-success' : 'text-destructive'}>{f.impact >= 0 ? '+' : ''}{f.impact}</span>
+              </li>
+            ))}
+          </ul>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
