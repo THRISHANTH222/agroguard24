@@ -153,6 +153,39 @@ export type Database = {
           },
         ]
       }
+      irrigation_logs: {
+        Row: {
+          amount_mm: number
+          created_at: string
+          farm_id: string
+          id: string
+          irrigation_date: string
+          method: string | null
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_mm?: number
+          created_at?: string
+          farm_id: string
+          id?: string
+          irrigation_date?: string
+          method?: string | null
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_mm?: number
+          created_at?: string
+          farm_id?: string
+          id?: string
+          irrigation_date?: string
+          method?: string | null
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
