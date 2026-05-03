@@ -11,6 +11,8 @@ import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview'
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
+import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -85,7 +87,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard icon={Activity} label={t('cropHealthScore')} value="78/100" variant="success" trend="up" trendValue="4%" />
+        <CropHealthMetric farm={selectedFarm} weather={weatherData} t={t} />
         <MetricCard icon={Shield} label={t('climateRiskScore')} value={t('medium')} variant="warning" subtext={`3 ${t('activeRisksDetected')}`} />
         <MetricCard icon={Droplets} label={t('waterEfficiency')} value={`${({drip:95,sprinkler:80,center_pivot:85,furrow:60,flood:45,rainfed:70} as Record<string,number>)[selectedFarm.irrigation_method||'flood']||45}%`} variant={((selectedFarm.irrigation_method||'flood')==='drip'||(selectedFarm.irrigation_method||'flood')==='center_pivot'||(selectedFarm.irrigation_method||'flood')==='sprinkler')?'info':'warning'} />
         <MetricCard icon={TrendingUp} label={t('yieldForecast')} value="+18%" variant="success" subtext={t('vsLastSeason')} />
@@ -124,3 +126,46 @@ function RiskAlertsSection({ selectedFarm, completedAlerts, onToggleComplete, t 
     </div>
   );
 }
+
+function CropHealthMetric({ farm, weather, t }: { farm: FarmRow; weather: WeatherData | null; t: (key: any) => string }) {
+  const result = useCropHealthScore({
+    soilType: farm.soil_type,
+    currentCrop: farm.current_crop,
+    location: farm.location,
+    farmSize: farm.farm_size,
+    irrigationMethod: farm.irrigation_method,
+    latitude: farm.latitude,
+    weather,
+  });
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="cursor-help">
+            <MetricCard
+              icon={Activity}
+              label={t('cropHealthScore')}
+              value={`${result.score}/100`}
+              variant={result.variant === 'danger' ? 'danger' : result.variant}
+              trend={result.trend}
+              trendValue={result.trendValue}
+              subtext={`${result.label} · ${farm.current_crop}`}
+            />
+          </div>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-xs">
+          <p className="font-semibold mb-1">Score breakdown</p>
+          <ul className="space-y-1 text-xs">
+            {result.factors.map((f, i) => (
+              <li key={i} className="flex justify-between gap-3">
+                <span>{f.name}: <span className="text-muted-foreground">{f.note}</span></span>
+                <span className={f.impact >= 0 ? 'text-success' : 'text-destructive'}>{f.impact >= 0 ? '+' : ''}{f.impact}</span>
+              </li>
+            ))}
+          </ul>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
