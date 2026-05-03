@@ -11,6 +11,8 @@ import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview'
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
+import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
