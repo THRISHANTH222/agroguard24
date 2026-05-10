@@ -11,6 +11,7 @@ import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
+import RealTimeAlerts from '@/components/dashboard/RealTimeAlerts';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
