@@ -103,6 +103,7 @@ export default function Dashboard() {
         <div className="space-y-5">
           <WeatherWidget latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} onWeatherLoaded={handleWeatherLoaded} />
           <WaterEfficiencyReview irrigationMethod={selectedFarm.irrigation_method || 'flood'} soilType={selectedFarm.soil_type} currentCrop={selectedFarm.current_crop} farmSize={selectedFarm.farm_size} />
+          <FertilizerAdvisor farmId={selectedFarm.id} />
           <FertilizerTracker farmId={selectedFarm.id} />
           <FarmImageUpload farmId={selectedFarm.id} farmDetails={{ name: selectedFarm.name, soil_type: selectedFarm.soil_type, current_crop: selectedFarm.current_crop }} />
           <SoilNutrients latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} soilType={selectedFarm.soil_type} />
