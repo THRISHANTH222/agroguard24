@@ -11,6 +11,7 @@ import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
+import RealTimeAlerts from '@/components/dashboard/RealTimeAlerts';
 import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -109,6 +110,16 @@ export default function Dashboard() {
           <SoilNutrients latitude={selectedFarm.latitude} longitude={selectedFarm.longitude} soilType={selectedFarm.soil_type} />
         </div>
       </div>
+
+      <RealTimeAlerts
+        farmId={selectedFarm.id}
+        latitude={selectedFarm.latitude}
+        longitude={selectedFarm.longitude}
+        soilType={selectedFarm.soil_type}
+        currentCrop={selectedFarm.current_crop}
+        irrigationMethod={selectedFarm.irrigation_method}
+        weather={weatherData}
+      />
 
       <RiskAlertsSection selectedFarm={selectedFarm} completedAlerts={completedAlerts} onToggleComplete={(id) => setCompletedAlerts(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })} t={t} />
     </div>
