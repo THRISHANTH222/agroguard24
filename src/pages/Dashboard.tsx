@@ -111,6 +111,16 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <RealTimeAlerts
+        farmId={selectedFarm.id}
+        latitude={selectedFarm.latitude}
+        longitude={selectedFarm.longitude}
+        soilType={selectedFarm.soil_type}
+        currentCrop={selectedFarm.current_crop}
+        irrigationMethod={selectedFarm.irrigation_method}
+        weather={weatherData}
+      />
+
       <RiskAlertsSection selectedFarm={selectedFarm} completedAlerts={completedAlerts} onToggleComplete={(id) => setCompletedAlerts(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })} t={t} />
     </div>
   );
