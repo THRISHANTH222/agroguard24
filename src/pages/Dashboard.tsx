@@ -5,6 +5,7 @@ import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
 import WeatherWidget, { type WeatherData } from '@/components/dashboard/WeatherWidget';
 import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
+import FertilizerAdvisor from '@/components/dashboard/FertilizerAdvisor';
 import FarmImageUpload from '@/components/dashboard/FarmImageUpload';
 import CropSuggestion from '@/components/dashboard/CropSuggestion';
 import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview';
