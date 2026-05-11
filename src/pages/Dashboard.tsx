@@ -30,7 +30,6 @@ export default function Dashboard() {
   const [selectedFarm, setSelectedFarm] = useState<FarmRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
-  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const handleWeatherLoaded = useCallback((data: WeatherData) => setWeatherData(data), []);
 
   useEffect(() => {
