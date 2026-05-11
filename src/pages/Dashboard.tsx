@@ -121,8 +121,6 @@ export default function Dashboard() {
   );
 }
 
-}
-
 function CropHealthMetric({ farm, weather, t }: { farm: FarmRow; weather: WeatherData | null; t: (key: any) => string }) {
   const result = useCropHealthScore({
     soilType: farm.soil_type,
