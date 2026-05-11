@@ -117,8 +117,6 @@ export default function Dashboard() {
         irrigationMethod={selectedFarm.irrigation_method}
         weather={weatherData}
       />
-
-      <RiskAlertsSection selectedFarm={selectedFarm} completedAlerts={completedAlerts} onToggleComplete={(id) => setCompletedAlerts(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })} t={t} />
     </div>
   );
 }
