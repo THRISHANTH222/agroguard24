@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Droplets, Leaf, Shield, TrendingUp, Activity, Loader2, ChevronDown, MapPin } from 'lucide-react';
-import MetricCard from '@/components/dashboard/MetricCard';
-import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
 import WeatherWidget, { type WeatherData } from '@/components/dashboard/WeatherWidget';
+import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FertilizerAdvisor from '@/components/dashboard/FertilizerAdvisor';
