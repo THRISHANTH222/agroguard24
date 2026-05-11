@@ -60,6 +60,20 @@ serve(async (req) => {
     }
 
     const { soilType, location, currentCrop, farmSize, language } = await req.json();
+
+    // Validate input lengths to prevent AI token-cost abuse
+    const tooLong = (v: unknown, max: number) => typeof v === "string" && v.length > max;
+    if (
+      tooLong(soilType, 200) ||
+      tooLong(location, 200) ||
+      tooLong(currentCrop, 100) ||
+      tooLong(language, 10) ||
+      tooLong(farmSize, 50)
+    ) {
+      return new Response(JSON.stringify({ error: "Input field too long" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
