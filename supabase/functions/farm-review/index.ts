@@ -59,8 +59,32 @@ serve(async (req) => {
 
     const { imageUrl, farmDetails } = await req.json();
 
-    if (!imageUrl) {
+    if (!imageUrl || typeof imageUrl !== "string") {
       return new Response(JSON.stringify({ error: "Image URL required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Validate URL: must be HTTPS and from the project's Supabase storage host
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(imageUrl);
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid image URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabaseHost = new URL(Deno.env.get("SUPABASE_URL")!).hostname;
+    if (
+      parsedUrl.protocol !== "https:" ||
+      (parsedUrl.hostname !== supabaseHost && !parsedUrl.hostname.endsWith(".supabase.co"))
+    ) {
+      return new Response(JSON.stringify({ error: "Image URL must be a Supabase storage URL" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!parsedUrl.pathname.includes("/storage/v1/object/")) {
+      return new Response(JSON.stringify({ error: "Image URL must be a Supabase storage object URL" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
