@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Droplets, Leaf, Shield, TrendingUp, Activity, Loader2, ChevronDown, MapPin } from 'lucide-react';
+import MetricCard from '@/components/dashboard/MetricCard';
 import WeatherWidget, { type WeatherData } from '@/components/dashboard/WeatherWidget';
-import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
 import FertilizerAdvisor from '@/components/dashboard/FertilizerAdvisor';
@@ -11,7 +11,6 @@ import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview'
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import RealTimeAlerts from '@/components/dashboard/RealTimeAlerts';
-import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
