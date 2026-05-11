@@ -118,7 +118,7 @@ serve(async (req) => {
             content: [
               {
                 type: "text",
-                text: `Analyze this farm image and provide a quality assessment. Farm details: ${JSON.stringify(farmDetails || {})}
+                text: `Analyze this farm image and provide a quality assessment. Farm details: ${farmDetailsStr}
 
 Assess:
 1. Overall crop health (visual appearance, color, growth patterns)
