@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Droplets, Leaf, Shield, TrendingUp, Activity, AlertTriangle, Loader2, ChevronDown, MapPin } from 'lucide-react';
+import { Droplets, Leaf, Shield, TrendingUp, Activity, Loader2, ChevronDown, MapPin } from 'lucide-react';
 import MetricCard from '@/components/dashboard/MetricCard';
-import RiskAlertCard from '@/components/dashboard/RiskAlertCard';
 import WeatherWidget, { type WeatherData } from '@/components/dashboard/WeatherWidget';
 import DynamicSensorCharts from '@/components/dashboard/DynamicSensorCharts';
 import FertilizerTracker from '@/components/dashboard/FertilizerTracker';
@@ -12,7 +11,6 @@ import WaterEfficiencyReview from '@/components/dashboard/WaterEfficiencyReview'
 import SatelliteSoilMoisture from '@/components/dashboard/SatelliteSoilMoisture';
 import SoilNutrients from '@/components/dashboard/SoilNutrients';
 import RealTimeAlerts from '@/components/dashboard/RealTimeAlerts';
-import { useGeneratedRiskAlerts } from '@/components/dashboard/DynamicRiskAlerts';
 import { useCropHealthScore } from '@/components/dashboard/CropHealthScore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
@@ -31,7 +29,6 @@ export default function Dashboard() {
   const [farms, setFarms] = useState<FarmRow[]>([]);
   const [selectedFarm, setSelectedFarm] = useState<FarmRow | null>(null);
   const [loading, setLoading] = useState(true);
-  const [completedAlerts, setCompletedAlerts] = useState<Set<string>>(new Set());
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const handleWeatherLoaded = useCallback((data: WeatherData) => setWeatherData(data), []);
 
@@ -120,22 +117,6 @@ export default function Dashboard() {
         irrigationMethod={selectedFarm.irrigation_method}
         weather={weatherData}
       />
-
-      <RiskAlertsSection selectedFarm={selectedFarm} completedAlerts={completedAlerts} onToggleComplete={(id) => setCompletedAlerts(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; })} t={t} />
-    </div>
-  );
-}
-
-function RiskAlertsSection({ selectedFarm, completedAlerts, onToggleComplete, t }: { selectedFarm: FarmRow; completedAlerts: Set<string>; onToggleComplete: (id: string) => void; t: (key: any) => string }) {
-  const risks = useGeneratedRiskAlerts({ soilType: selectedFarm.soil_type, currentCrop: selectedFarm.current_crop, location: selectedFarm.location, farmSize: selectedFarm.farm_size, latitude: selectedFarm.latitude, longitude: selectedFarm.longitude });
-  const activeCount = risks.filter(r => !completedAlerts.has(r.id)).length;
-  return (
-    <div className="rounded-xl border border-border gradient-card shadow-card p-5">
-      <div className="flex items-center gap-2 mb-4">
-        <AlertTriangle className="w-5 h-5 text-warning" /><h3 className="font-display font-semibold text-foreground">{t('activeRiskAlerts')}</h3>
-        <span className="ml-auto text-xs bg-destructive/15 text-destructive px-2 py-0.5 rounded-full font-medium">{activeCount} {t('active')}</span>
-      </div>
-      <div className="space-y-3">{risks.map((alert, i) => <RiskAlertCard key={alert.id} alert={alert} index={i} completed={completedAlerts.has(alert.id)} onToggleComplete={onToggleComplete} />)}</div>
     </div>
   );
 }
