@@ -11,6 +11,8 @@ const USERNAME_EMAIL_DOMAIN = 'users.agroguard.local';
 const normalizeUsername = (value: string) => value.trim().toLowerCase();
 const usernameToEmail = (username: string) => `${username}@${USERNAME_EMAIL_DOMAIN}`;
 const isValidUsername = (username: string) => /^[a-z0-9._-]{3,30}$/.test(username);
+const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const loginIdToEmail = (value: string) => isValidEmail(value) ? value : usernameToEmail(value);
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -26,11 +28,11 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const normalizedUsername = normalizeUsername(username);
-    if (!isValidUsername(normalizedUsername)) { toast.error(t('usernameHint')); return; }
+    if (!isValidUsername(normalizedUsername) && !isValidEmail(normalizedUsername)) { toast.error('Enter a valid username or email address'); return; }
     if (password.length < 6) { toast.error('Password must be at least 6 characters'); return; }
     setLoading(true);
     try {
-      const email = usernameToEmail(normalizedUsername);
+      const email = loginIdToEmail(normalizedUsername);
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -62,9 +64,9 @@ export default function AuthPage() {
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><User className="w-4 h-4 text-primary" /> {t('username')}</label>
-              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="e.g., farm_owner01" autoComplete="username" className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
-              <p className="text-xs text-muted-foreground mt-1">{t('usernameHint')}</p>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><User className="w-4 h-4 text-primary" /> {t('username')} / Email</label>
+              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="e.g., farm_owner01 or farmer@example.com" autoComplete="username" className="w-full px-4 py-2.5 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring text-sm" />
+              <p className="text-xs text-muted-foreground mt-1">Use a username (3-30 chars) or your email address</p>
             </div>
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2"><Lock className="w-4 h-4 text-primary" /> {t('password')}</label>
